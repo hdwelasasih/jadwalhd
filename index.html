@@ -79,7 +79,7 @@ dialog table td:first-child,#rg table td:first-child{color:var(--mut);width:42%}
 .ch{font-size:12px;color:var(--mut);font-weight:600;margin:4px 0 2px}.mc{min-width:0}
 .mp{display:flex;gap:6px;align-items:flex-start;border-bottom:1px solid var(--bd);padding:5px 2px}.mp .no{width:20px;text-align:right;color:var(--mut);flex:none}.mp .mi{flex:1;min-width:0;overflow-wrap:anywhere}.mp .mi small{display:block}.mp .ma{display:flex;gap:4px;margin-top:3px}.mp .ma button{padding:2px 7px;border-radius:6px}
 .dys .dr{display:flex;align-items:center;gap:8px;margin-top:5px}.dys .dr label{display:flex;align-items:center;gap:5px;margin:0;min-width:70px}.dys .dr input[type=checkbox]{width:auto;margin:0}.dys .dr select{flex:1;padding:5px 8px}.dys .dr select:disabled{opacity:.45}
-</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f766e"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jadwal HD"></head><body><div id="land" style="display:none"><div class="lw"><div class="lwrap"><img class="lgi logo" alt="RSUD Welas Asih"></div><h1>Pendaftaran dan Penjadwalan Dialisis</h1><div class="lsub">Instalasi Hemodialisa · RSUD Welas Asih<br>Provinsi Jawa Barat</div><div class="lcard"><div class="seg"><button id="sg2" class="on" onclick="lMode(2)">Pendaftaran Dialisis</button><button id="sg1" onclick="lMode(1)">Jadwal HD</button></div><div id="lp2"><div id="l_ruang_w"></div><div id="l_kode_w" style="display:none"><label>Kode ruangan<input id="l_kode" type="password"></label></div></div><div id="lp1" style="display:none"><label>PIN petugas<input id="l_pin" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')doLogin()"></label></div><div id="l_err" class="err"></div><button class="pri big" id="lb" onclick="doLogin()">Masuk</button></div><div class="ldesc">Formulir pendaftaran layanan Hemodialisa (HD) RSUD Welas Asih.</div><div class="cr">By. Epi Abdul Wahid_HD</div></div></div>
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f766e"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jadwal HD"></head><body><div id="land" style="display:none"><div class="lw"><div class="lwrap"><img class="lgi logo" alt="RSUD Welas Asih"></div><h1>Pendaftaran dan Penjadwalan Dialisis</h1><div class="lsub">Instalasi Hemodialisa · RSUD Welas Asih<br>Provinsi Jawa Barat</div><div class="lcard"><div class="seg"><button id="sg2" class="on" onclick="lMode(2)">Pendaftaran Dialisis</button><button id="sg1" onclick="lMode(1)">Jadwal HD</button></div><div id="lp2"><div id="l_ruang_w"></div><div id="l_kode_w" style="display:none"><label>Kode ruangan<input id="l_kode" type="password"></label></div></div><div id="lp1" style="display:none"><label>PIN petugas<input id="l_pin" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')doLogin()"></label></div><div id="l_err" class="err"></div><button class="pri big" id="lb" onclick="doLogin()">Masuk</button></div><div class="ldesc">Formulir pendaftaran layanan Hemodialisa (HD) RSUD Welas Asih.</div><div id="pwa" style="display:none;text-align:center;margin:14px 0 0"><button id="pwa_b" onclick="pwaGo()" style="padding:10px 18px;border-radius:12px;font-weight:600">⬇ Pasang aplikasi di HP</button><div id="pwa_h" style="display:none;margin:8px 8px 0;font-size:12px;color:var(--mut);line-height:1.5"></div></div><div class="cr">By. Epi Abdul Wahid_HD</div></div></div>
 <div id="stkw"><div class="top"><h1><img class="lgi hl" alt="">Pendaftaran &amp; Penjadwalan HD</h1><span id="sync" class="mut" onclick="boot()" style="cursor:pointer;flex:1"></span><input type="date" id="dt" onchange="cur=this.value;mon=cur.slice(0,7);render()"><button onclick="logout()">Keluar</button></div>
 <nav><button data-v="dash" onclick="go('dash')">Dasbor</button><button data-v="harian" onclick="go('harian')">Jadwal Harian</button><button data-v="pend" onclick="go('pend')">Pendaftaran <b id="pb"></b></button><button data-v="rilis" onclick="go('rilis')">Rilis per Shift</button><button data-v="master" onclick="go('master')">Pasien Tetap</button><button data-v="riwayat" onclick="go('riwayat')">Riwayat</button></nav><div id="vbar"></div></div>
 <div id="main"></div><div class="cr">Inovasi by: Epi Abdul Wahid</div><div id="rg" style="display:none"></div><dialog id="dlg"></dialog><div id="toast"></div>
@@ -518,9 +518,9 @@ const sl=(id,o,ph='Pilih…')=>`<select id="${id}" onchange="pTog()"><option val
 const RK=['Reaktif','Non Reaktif'];
 const DPJPS=['dr. Muhammad Fitriandi Budiman, Sp.PD., Subsp.G.H. (K)','dr. Apen Afgani, Sp.PD., M.Kes'];
 /* rujukan dewasa umum; ubah angka di sini bila rujukan lab RS berbeda */
-const REF={hb:{n:'Hb',u:'g/dL',L:[13,17.5],P:[12,16]},trom:{n:'Trombosit',u:'ribu/µL',a:[150,450]},ur:{n:'Ureum',u:'mg/dL',a:[10,50]},kr:{n:'Kreatinin',u:'mg/dL',L:[0.7,1.3],P:[0.5,1.1]},na:{n:'Natrium',u:'mmol/L',a:[135,145]},k:{n:'Kalium',u:'mmol/L',a:[3.5,5.0]}};
+const REF={hb:{n:'Hb',u:'g/dL',L:[13,17.5],P:[12,16]},trom:{n:'Trombosit',u:'/µL',a:[150000,450000]},ur:{n:'Ureum',u:'mg/dL',a:[10,50]},kr:{n:'Kreatinin',u:'mg/dL',L:[0.7,1.3],P:[0.5,1.1]},na:{n:'Natrium',u:'mmol/L',a:[135,145]},k:{n:'Kalium',u:'mmol/L',a:[3.5,5.0]}};
 const jkc=j=>j==='Laki-laki'?'L':j==='Perempuan'?'P':'';
-function abn(k,val,jk){const r=REF[k],x=parseFloat(String(val).replace(',','.'));if(isNaN(x))return false;const g=r.a||r[jk]||[Math.min(r.L[0],r.P[0]),Math.max(r.L[1],r.P[1])];return x<g[0]||x>g[1]}
+function abn(k,val,jk){const r=REF[k];let x=parseFloat(String(val).replace(',','.'));if(isNaN(x))return false;if(k==='trom'&&x>0&&x<1000)x*=1000;const g=r.a||r[jk]||[Math.min(r.L[0],r.P[0]),Math.max(r.L[1],r.P[1])];return x<g[0]||x>g[1]}
 function pUsia(s){if(!s)return'';const d=new Date(s),n=new Date();let y=n.getFullYear()-d.getFullYear(),m=n.getMonth()-d.getMonth();if(n.getDate()<d.getDate())m--;if(m<0){y--;m+=12}return y>=0?y+' th '+m+' bln':''}
 const tglS=s=>{if(!s)return'';const[a,b,c]=String(s).slice(0,10).split('-').map(Number);return new Date(a,b-1,c).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
 const rkS=v=>v==='Reaktif'?'<b class="rk">Reaktif</b>':esc(v||'-');
@@ -680,12 +680,12 @@ const waIGD=p=>/\b(igd|ugd)\b/i.test(String(p.ruang||''));
 const waJudul=p=>waIGD(p)?'PENDAFTARAN HD IGD':'PENDAFTARAN HD RAWAT INAP';
 const waIkonCito=c=>{c=String(c||'').toLowerCase();return c.indexOf('hiperkal')>=0?'\u26A1\uFE0F':c.indexOf('edema')>=0?'\uD83D\uDCA7':c.indexOf('asidosis')>=0?'\uD83E\uDDEA':'\uD83D\uDEA8'};
 const waIkonTgl=s=>{let d='';try{d=String(pd(s).getDate())}catch(e){}return '\uD83D\uDCC5'+d.split('').map(x=>x+'\uFE0F\u20E3').join('')};
-const waMsgOf=(p,id)=>{const L=[],u=p.lahir?Math.floor((Date.now()-pd(p.lahir))/31557600000):'';
+const waMsgOf=(p,id)=>{const bd=(t,c)=>c?'*'+t+'*':t,L=[],u=p.lahir?Math.floor((Date.now()-pd(p.lahir))/31557600000):'';
 if(p.cito){L.push(waIkonCito(p.cito)+' *PENDAFTARAN CITO HD '+(waIGD(p)?'IGD':'RAWAT INAP')+'*');L.push('*Indikasi Cito:* '+p.cito);L.push('*Tanggal:* '+tgl(p.tgl))}else{L.push(waIkonTgl(p.tgl)+' *'+waJudul(p)+'*');L.push('*Waktu HD:* '+tgl(p.tgl)+' · '+p.waktu)}L.push('');
 L.push('Nama: '+p.nama);L.push('RM: '+p.rm+(p.jk?' · '+p.jk:'')+(u!==''&&u>=0?' · '+u+' th':''));L.push('Ruangan: '+p.ruang);
 if(p.dpjp)L.push('DPJP: '+p.dpjp);if(p.dx)L.push('Dx: '+p.dx);if(p.status)L.push('Status: '+p.status);
-const pn=[];if(p.thorax)pn.push('Thorax '+p.thorax+(p.thx?' ('+p.thx+')':'')+(p.thxTgl?' [diperiksa '+tglS(p.thxTgl)+']':''));if(p.hbs)pn.push('HBsAg '+p.hbs);if(p.hiv)pn.push('HIV '+p.hiv);if(p.hcv)pn.push('HCV '+p.hcv);if(p.skrTgl&&(p.hbs||p.hiv||p.hcv))pn.push('Skrining diperiksa '+tglS(p.skrTgl));
-const lb=Object.keys(p.lab||{}).map(k=>(REF[k]?REF[k].n:k)+' '+p.lab[k]);if(lb.length)pn.push('Lab'+(p.labTgl?' (diperiksa '+tglS(p.labTgl)+')':'')+': '+lb.join(', '));
+const pn=[];if(p.thorax)pn.push('Thorax '+p.thorax+(p.thx?' ('+p.thx+')':'')+(p.thxTgl?' [diperiksa '+tglS(p.thxTgl)+']':''));if(p.hbs)pn.push(bd('HBsAg '+p.hbs,p.hbs==='Reaktif'));if(p.hiv)pn.push(bd('HIV '+p.hiv,p.hiv==='Reaktif'));if(p.hcv)pn.push(bd('HCV '+p.hcv,p.hcv==='Reaktif'));if(p.skrTgl&&(p.hbs||p.hiv||p.hcv))pn.push('Skrining diperiksa '+tglS(p.skrTgl));
+const lb=Object.keys(p.lab||{}).map(k=>bd((REF[k]?REF[k].n:k)+' '+p.lab[k],!!REF[k]&&abn(k,p.lab[k],jkc(p.jk))));if(lb.length)pn.push('Lab'+(p.labTgl?' (diperiksa '+tglS(p.labTgl)+')':'')+': '+lb.join(', '));
 if(pn.length){L.push('');L.push('*Penunjang*');L.push(pn.join(' | '))}
 const pr=[];if(p.uf)pr.push('UF '+p.uf+' L');if(p.time)pr.push(p.time+' jam');if(p.qb)pr.push('QB '+p.qb);if(p.hep)pr.push('Heparin '+p.hep);
 if(p.trf&&p.trf.ya)pr.push('Transfusi '+p.trf.n+' kantong (stok '+p.trf.stok+')');if(p.akses)pr.push('Akses '+p.akses+(p.aksesSt?' ('+p.aksesSt+')':''));
@@ -697,8 +697,8 @@ MINE=[Object.assign({},p,{id:id||'tmp',ts:Date.now(),st:'Menunggu',foto:[]})];RT
 function waBox(p){const d=$('#dlg');d.dataset.lock='1';
 d.innerHTML=`<h3>Pendaftaran terkirim ✓</h3><small><b>${esc(p.nama)}</b> · RM ${esc(p.rm)} sudah tersimpan di menu <b>Pendaftaran Saya</b>.</small><div class="note" style="margin:10px 0">${MSG_TUNGGU}</div>
 <div style="text-align:center;font-size:19px;font-weight:800;line-height:1.3;color:#d32f2f;margin:14px 0 4px">WAJIB KONFIRMASI<br>WAG PENDAFTARAN HD</div>
-<small style="text-align:center">Tekan Mengerti, ringkasan pendaftaran otomatis dikirim lewat WhatsApp.</small>
-<button class="pri big" onclick="waOk()">Mengerti</button>`;
+<small style="text-align:center">Tekan tombol di bawah untuk membuka WhatsApp dan mengirim ringkasan pendaftaran.</small>
+<button class="pri big" onclick="waOk()">📤 Kirim ringkasan ke WhatsApp</button>`;
 if(!d.open)d.showModal()}
 function waCopy(q){try{navigator.clipboard.writeText(WAMSG);if(!q)toast('Ringkasan disalin')}catch(e){const r=document.createRange();r.selectNodeContents($('#wapre'));const x=getSelection();x.removeAllRanges();x.addRange(r);if(!q)toast('Tekan lama lalu Salin')}}
 function waOk(){if(WAID){try{const a=waC();a.push(WAID);localStorage.setItem('hd_wac',JSON.stringify(a.slice(-60)))}catch(x){}}
@@ -772,4 +772,12 @@ day.rilis=null;save();$('#dlg').close();V='harian';render();toast('Ditarik ke ja
 
 
 boot();
+</script><script>let DIP=null;
+const pwaStd=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,pwaIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+function pwaShow(){const b=$('#pwa');if(!b)return;b.style.display=pwaStd()?'none':''}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});
+addEventListener('appinstalled',()=>{DIP=null;pwaShow()});
+addEventListener('load',pwaShow);
+async function pwaGo(){if(DIP){DIP.prompt();try{await DIP.userChoice}catch(e){}DIP=null;return}
+const h=$('#pwa_h');h.style.display='';h.innerHTML=pwaIOS?'Ketuk ikon <b>Bagikan</b>, lalu pilih <b>Tambah ke Layar Utama</b>.':'Buka lewat <b>Chrome</b>, ketuk titik tiga <b>⋮</b> di kanan atas, lalu pilih <b>Pasang aplikasi</b> atau <b>Tambahkan ke layar utama</b>.'}
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script></body></html>
