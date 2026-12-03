@@ -689,9 +689,11 @@ const waMsgOf=(p,id)=>{const bd=(t,c)=>c?'*'+t+'*':t,L=[],u=p.lahir?Math.floor((
 if(p.cito){L.push(waIkonCito(p.cito)+' *PENDAFTARAN CITO HD '+(waIGD(p)?'IGD':'RAWAT INAP')+'*');L.push('*Indikasi Cito:* '+p.cito);L.push('*Tanggal:* '+tgl(p.tgl))}else{L.push(waIkonTgl(p.tgl)+' *'+waJudul(p)+'*');L.push('*Waktu HD:* '+tgl(p.tgl)+' · *'+String(p.waktu).replace(/\((\d{1,2}[.:]\d{2})\)/,'(Jam $1 WIB)')+'*')}L.push('');
 L.push('*1. Identitas Pasien:*');L.push('Nama: '+p.nama);L.push('RM: '+p.rm+(p.jk?' · '+p.jk:'')+(u!==''&&u>=0?' · '+u+' th':''));L.push('Ruangan: '+p.ruang);
 if(p.dpjp)L.push('DPJP: '+p.dpjp);if(p.dx)L.push('Dx: '+p.dx);if(p.status)L.push('Status: '+p.status);
-const pn=[];if(p.thorax)pn.push('Thorax '+p.thorax+(p.thx?' ('+p.thx+')':'')+(p.thxTgl?' [diperiksa '+tglS(p.thxTgl)+']':''));if(p.hbs)pn.push(bd('HBsAg '+p.hbs,p.hbs==='Reaktif'));if(p.hiv)pn.push(bd('HIV '+p.hiv,p.hiv==='Reaktif'));if(p.hcv)pn.push(bd('HCV '+p.hcv,p.hcv==='Reaktif'));if(p.skrTgl&&(p.hbs||p.hiv||p.hcv))pn.push('Skrining diperiksa '+tglS(p.skrTgl));
-const lb=Object.keys(p.lab||{}).map(k=>bd((REF[k]?REF[k].n:k)+' '+p.lab[k],!!REF[k]&&abn(k,p.lab[k],jkc(p.jk))));if(lb.length)pn.push('Lab'+(p.labTgl?' (diperiksa '+tglS(p.labTgl)+')':'')+': '+lb.join(', '));
-L.push('');if(pn.length){L.push('*2. Pemeriksaan Penunjang:*');L.push(pn.join(' | '))}else L.push('*2. Pemeriksaan Penunjang:* Tidak ada')
+const pn=[];const sd=(t,n)=>'*'+(t?tglS(t)+' · ':'')+n+':*';
+if(p.thorax){const tx=String(p.thx||'').replace(/\s+/g,' ').replace(/^\s*THORAX\s*:?\s*/i,'').replace(/["'\s)]+$/,'').trim();pn.push(sd(p.thxTgl,'Foto Thorax')+' '+(tx||p.thorax))}
+{const sk=[];if(p.hbs)sk.push(bd('HBsAg '+p.hbs,p.hbs==='Reaktif'));if(p.hiv)sk.push(bd('HIV '+p.hiv,p.hiv==='Reaktif'));if(p.hcv)sk.push(bd('HCV '+p.hcv,p.hcv==='Reaktif'));if(sk.length)pn.push(sd(p.skrTgl,'Skrining HD')+' '+sk.join(' | '))}
+const lb=Object.keys(p.lab||{}).map(k=>bd((REF[k]?REF[k].n:k)+' '+p.lab[k],!!REF[k]&&abn(k,p.lab[k],jkc(p.jk))));if(lb.length)pn.push(sd(p.labTgl,'Lab')+' '+lb.join(', '));
+L.push('');if(pn.length){L.push('*2. Pemeriksaan Penunjang:*');pn.forEach(x=>L.push(x))}else L.push('*2. Pemeriksaan Penunjang:* Tidak ada')
 const pr=[];if(p.uf)pr.push('UF '+p.uf+' L');if(p.time)pr.push(p.time+' jam');if(p.qb)pr.push('QB '+p.qb);if(p.hep)pr.push('Heparin '+p.hep);
 if(p.trf&&p.trf.ya)pr.push('Transfusi '+p.trf.n+' kantong (stok '+p.trf.stok+')');if(p.akses)pr.push('Akses '+p.akses+(p.aksesSt?' ('+p.aksesSt+')':''));
 if(p.progLama)pr.unshift('Sesuai Program HD sebelumnya');if(pr.length){L.push('');L.push('*3. Program HD:*');L.push(pr.join(' | '))}
