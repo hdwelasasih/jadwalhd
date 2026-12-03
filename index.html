@@ -534,14 +534,15 @@ function pForm(){const t=ymd(new Date());return `<div class="card"><h3>A. Permin
 <label>Jam Layanan HD${sl('g_waktu',['Pagi (06.00)','Siang (12.15)','Segera / Cito HD'])}</label>
 <div id="x_cito" style="display:none"><label>Indikasi Cito (wajib)${sl('g_cito',['Hiperkalemia','Edema paru','Asidosis','Alasan lain (tulis manual)'])}</label><div id="x_cito2" style="display:none"><label>Tuliskan alasan Cito<input id="g_cito2"></label></div></div></div>
 <div class="card"><h3>B. Identitas pasien</h3>
-<label>Status pasien${sl('g_status',[ST_TETAP,ST_BARU])}</label>
-<div id="x_tetap" class="note" style="display:none">Pasien jadwal tetap: yang wajib hanya Tanggal HD, Jam Layanan HD, dan identitas (nama, No. RM, jenis kelamin, tanggal lahir, ruangan). DPJP, diagnosa, informed consent, data penunjang, dan program HD tetap tersedia dan sebaiknya diisi bila datanya ada, tetapi boleh dikosongkan; pendaftaran tetap bisa dikirim.</div>
 <small>Ketik nama atau No. RM. Jika pasien pernah terdaftar, identitas terisi otomatis.</small>
 <label>Nama pasien<input id="g_nama" autocomplete="off" oninput="lkQ('n')"></label><div id="lk_n"></div>
 <div class="r2"><label>No. RM<input id="g_rm" inputmode="tel" autocomplete="off" oninput="lkQ('r')"></label><label>Jenis kelamin${sl('g_jk',['Laki-laki','Perempuan'])}</label></div><div id="lk_r"></div>
 <label>Tanggal lahir <small style="display:inline">(ketik, contoh 02/12/1990, atau pilih dari kalender)</small></label>
 <div style="display:flex;gap:6px;align-items:center;position:relative"><input id="g_lahirt" inputmode="numeric" placeholder="hh/bb/tttt" maxlength="10" autocomplete="off" oninput="lhIn()" style="flex:1"><button type="button" onclick="lhCal()" aria-label="Pilih dari kalender">📅</button><input id="g_lahir" type="date" max="${t}" tabindex="-1" onchange="lhCal2()" style="position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"></div><small>Usia: <b id="usia">-</b></small>
 <div class="r2"><label>Asal<input value="RANAP (Rawat Inap)" disabled></label><label>Ruangan<input id="g_ruang" value="${esc(ME?ME.nama:'')}"></label></div>
+<label>Status pasien${sl('g_status',[ST_TETAP,ST_BARU])}</label>
+<div id="x_stold" class="note" style="display:none"></div>
+<div id="x_tetap" class="note" style="display:none">Pasien jadwal tetap: yang wajib hanya Tanggal HD, Jam Layanan HD, dan identitas (nama, No. RM, jenis kelamin, tanggal lahir, ruangan). DPJP, diagnosa, informed consent, data penunjang, dan program HD tetap tersedia dan sebaiknya diisi bila datanya ada, tetapi boleh dikosongkan; pendaftaran tetap bisa dikirim.</div>
 <label>DPJP pengirim${sl('g_dpjp',DPJPS)}</label><label>Diagnosa medis<input id="g_dx"></label>
 <label><input type="checkbox" id="g_ic">Informed consent HD sudah diberikan dan ditandatangani</label></div>
 <div class="card"><h3>C. Data penunjang terakhir <span id="x_oc" style="font-weight:400;font-size:12px;color:var(--mut)"></span></h3>
@@ -607,7 +608,7 @@ let LKP=null;
 const lkBtns=L=>L.map((c,i)=>`<button type="button" class="lkb" onclick="lkPick(${i})"><b>${esc(c.nama)}</b><small>RM ${esc(c.rm)}${c.lahir?' · lahir '+tglS(c.lahir):''}${c.jk?' · '+esc(c.jk):''}${c.tetap?' · jadwal tetap':''}</small></button>`).join('');
 /* isian diubah setelah terisi otomatis -> kosongkan isian otomatis agar tidak tertukar */
 function lkBatal(kind){if(!LKP)return;const c=LKP,same=kind==='n'?gv('g_nama').trim().toLowerCase()===c.nama.toLowerCase():rn(gv('g_rm'))===rn(c.rm);if(same)return;LKP=null;
-$(kind==='n'?'#g_rm':'#g_nama').value='';['g_jk','g_lahir'].forEach(i=>$('#'+i).value='');if(c.tetap)$('#g_status').value='';if(c.hbs||c.hiv||c.hcv)['g_hbs','g_hiv','g_hcv'].forEach(i=>$('#'+i).value='');
+$(kind==='n'?'#g_rm':'#g_nama').value='';['g_jk','g_lahir'].forEach(i=>$('#'+i).value='');stReset();if(c.hbs||c.hiv||c.hcv)['g_hbs','g_hiv','g_hcv'].forEach(i=>$('#'+i).value='');
 oldReset();$('#lk_n').innerHTML=$('#lk_r').innerHTML='';pTog()}
 function lkQ(kind){clearTimeout(lkT);lkBatal(kind);const id=kind==='n'?'g_nama':'g_rm',q=gv(id).trim().replace(/\s+/g,' ');
 if(kind==='n'&&q.length<4||kind==='r'&&q.replace(/\D/g,'').length<5){$('#lk_'+kind).innerHTML='';return}
@@ -622,6 +623,11 @@ if(ex.length===1){const tr=gv('g_rm').trim();if(tr&&!LKP&&rn(tr)!==rn(ex[0].rm))
 if(ex.length>1){LK=ex;$('#lk_r').innerHTML=`<div class="note">Ada ${ex.length} pasien bernama <b>${esc(q)}</b> dengan No. RM berbeda. Pilih yang sesuai:</div>`+lkBtns(ex);return}
 if(L.length){LK=L;$('#lk_n').innerHTML='<div class="note">Pasien serupa pernah terdaftar. Ketuk untuk mengisi otomatis:</div>'+lkBtns(L)}
 }catch(e){}},450)}
+/* status pasien: ikut data terakhir (jadwal tetap / belum) sampai petugas HD mengubahnya; ceklis dilepas = isi manual */
+function stReset(){const o=$('#x_stold'),s=$('#g_status');if(o){o.style.display='none';o.innerHTML=''}if(s){s.value='';s.disabled=false}}
+function stNote(){const o=$('#x_stold'),s=$('#g_status');if(!o||!s||!LKP)return;const tt=!!LKP.tetap;
+o.innerHTML='Status terakhir pasien ini: <b>'+(tt?'Jadwal Tetap':'Belum punya Jadwal Tetap')+'</b>. Status ikut data terakhir selama belum diubah petugas HD (jadwal tetap atau belum). Hapus centang jika statusnya sudah berbeda.<label><input type="checkbox" id="g_usestatus" checked onchange="stPakai()">Pakai status terakhir</label>';o.style.display='';stPakai()}
+function stPakai(){const cb=$('#g_usestatus'),s=$('#g_status');if(!cb||!s||!LKP)return;if(cb.checked){s.value=LKP.tetap?ST_TETAP:ST_BARU;s.disabled=true}else{s.disabled=false;s.value=''}pTog()}
 function oldReset(){if(!OLD)return;['x_old','x_thxold','x_labold','x_progold'].forEach(i=>{const o=$('#'+i);if(o){o.style.display='none';o.innerHTML=''}});
 ['g_thorax','g_thx','g_thxtgl','g_hbs','g_hiv','g_hcv','g_skrtgl','g_lab','g_labtgl','g_uf','g_time','g_qb','g_hep','g_trf','g_trfn','g_trfs','g_akses','g_aksesst','g_avst','g_cdl','g_cdltgl','g_cdljam',...Object.keys(REF).map(k=>'l_'+k)].forEach(i=>{const e=$('#'+i);if(!e)return;e.disabled=false;if(e.type==='checkbox')e.checked=false;else e.value=''});{const h=$('#g_aksesst');if(h)h.dataset.legacy=''}OLD=null}
 /* centang "pakai data terakhir": isi dari data lama dan kunci; hapus centang = isi baru */
@@ -633,8 +639,7 @@ if(k==='lab'){const L=p.lab||{},ks=Object.keys(REF).map(x=>'l_'+x);ks.forEach(i=
 if(k==='prog'){const r=p.prog||{},t=r.trf||{};set({g_uf:r.uf,g_time:r.time,g_qb:r.qb,g_hep:r.hep,g_trf:t.sel||(t.ya?'Ya':(r.uf?'Tidak':'')),g_trfn:t.n,g_trfs:t.stok,g_akses:r.akses,g_aksesst:r.aksesSt});aksesLoad(r.akses,r.aksesSt,on);dis(['g_uf','g_time','g_qb','g_hep','g_trf','g_trfn','g_trfs','g_akses','g_avst','g_cdl','g_cdltgl','g_cdljam'],on)}
 pTog()}
 function lkPick(i){const c=LK[i];LKP=c;$('#g_nama').value=c.nama;$('#g_rm').value=c.rm;if(c.lahir)$('#g_lahir').value=c.lahir;if(c.jk)$('#g_jk').value=c.jk;
-$('#lk_r').innerHTML='';$('#lk_n').innerHTML='<div class="note">✓ Identitas terisi otomatis dari data pasien yang pernah terdaftar.'+(c.lahir&&c.jk?' Periksa kembali.':' Lengkapi jenis kelamin / tanggal lahir yang masih kosong.')+'</div>';if(c.tetap)$('#g_status').value=ST_TETAP;
-oldReset();const pn=c.pen||{};OLD={foto:c.nfoto||0,pen:pn,exp:false};
+$('#lk_r').innerHTML='';$('#lk_n').innerHTML='<div class="note">✓ Identitas terisi otomatis dari data pasien yang pernah terdaftar.'+(c.lahir&&c.jk?' Periksa kembali.':' Lengkapi jenis kelamin / tanggal lahir yang masih kosong.')+'</div>';oldReset();stNote();const pn=c.pen||{};OLD={foto:c.nfoto||0,pen:pn,exp:false};
 const nt=(id,k,t,l,ck)=>{const o=$('#'+id);o.innerHTML=t+`<label><input type="checkbox" id="${k==='prog'?'g_proglama':'g_use'+k}" ${ck===false?'':'checked'} onchange="pakai('${k}')">${l}</label>`;o.style.display=''};
 const dt=x=>x?tglS(x):'tanggal periksa belum tercatat - isi manual';
 if(pn.thorax)nt('x_thxold','thx','Data foto thorax terakhir (diperiksa '+dt(pn.thxTgl)+').','Pakai data thorax terakhir');
@@ -681,15 +686,15 @@ const waJudul=p=>waIGD(p)?'PENDAFTARAN HD IGD':'PENDAFTARAN HD RAWAT INAP';
 const waIkonCito=c=>{c=String(c||'').toLowerCase();return c.indexOf('hiperkal')>=0?'\u26A1\uFE0F':c.indexOf('edema')>=0?'\uD83D\uDCA7':c.indexOf('asidosis')>=0?'\uD83E\uDDEA':'\uD83D\uDEA8'};
 const waIkonTgl=s=>{let d='';try{d=String(pd(s).getDate())}catch(e){}return '\uD83D\uDCC5'+d.split('').map(x=>x+'\uFE0F\u20E3').join('')};
 const waMsgOf=(p,id)=>{const bd=(t,c)=>c?'*'+t+'*':t,L=[],u=p.lahir?Math.floor((Date.now()-pd(p.lahir))/31557600000):'';
-if(p.cito){L.push(waIkonCito(p.cito)+' *PENDAFTARAN CITO HD '+(waIGD(p)?'IGD':'RAWAT INAP')+'*');L.push('*Indikasi Cito:* '+p.cito);L.push('*Tanggal:* '+tgl(p.tgl))}else{L.push(waIkonTgl(p.tgl)+' *'+waJudul(p)+'*');L.push('*Waktu HD:* '+tgl(p.tgl)+' · '+p.waktu)}L.push('');
-L.push('Nama: '+p.nama);L.push('RM: '+p.rm+(p.jk?' · '+p.jk:'')+(u!==''&&u>=0?' · '+u+' th':''));L.push('Ruangan: '+p.ruang);
+if(p.cito){L.push(waIkonCito(p.cito)+' *PENDAFTARAN CITO HD '+(waIGD(p)?'IGD':'RAWAT INAP')+'*');L.push('*Indikasi Cito:* '+p.cito);L.push('*Tanggal:* '+tgl(p.tgl))}else{L.push(waIkonTgl(p.tgl)+' *'+waJudul(p)+'*');L.push('*Waktu HD:* '+tgl(p.tgl)+' · *'+String(p.waktu).replace(/\((\d{1,2}[.:]\d{2})\)/,'(Jam $1 WIB)')+'*')}L.push('');
+L.push('*1. Identitas Pasien:*');L.push('Nama: '+p.nama);L.push('RM: '+p.rm+(p.jk?' · '+p.jk:'')+(u!==''&&u>=0?' · '+u+' th':''));L.push('Ruangan: '+p.ruang);
 if(p.dpjp)L.push('DPJP: '+p.dpjp);if(p.dx)L.push('Dx: '+p.dx);if(p.status)L.push('Status: '+p.status);
 const pn=[];if(p.thorax)pn.push('Thorax '+p.thorax+(p.thx?' ('+p.thx+')':'')+(p.thxTgl?' [diperiksa '+tglS(p.thxTgl)+']':''));if(p.hbs)pn.push(bd('HBsAg '+p.hbs,p.hbs==='Reaktif'));if(p.hiv)pn.push(bd('HIV '+p.hiv,p.hiv==='Reaktif'));if(p.hcv)pn.push(bd('HCV '+p.hcv,p.hcv==='Reaktif'));if(p.skrTgl&&(p.hbs||p.hiv||p.hcv))pn.push('Skrining diperiksa '+tglS(p.skrTgl));
 const lb=Object.keys(p.lab||{}).map(k=>bd((REF[k]?REF[k].n:k)+' '+p.lab[k],!!REF[k]&&abn(k,p.lab[k],jkc(p.jk))));if(lb.length)pn.push('Lab'+(p.labTgl?' (diperiksa '+tglS(p.labTgl)+')':'')+': '+lb.join(', '));
-if(pn.length){L.push('');L.push('*Penunjang*');L.push(pn.join(' | '))}
+L.push('');if(pn.length){L.push('*2. Pemeriksaan Penunjang:*');L.push(pn.join(' | '))}else L.push('*2. Pemeriksaan Penunjang:* Tidak ada')
 const pr=[];if(p.uf)pr.push('UF '+p.uf+' L');if(p.time)pr.push(p.time+' jam');if(p.qb)pr.push('QB '+p.qb);if(p.hep)pr.push('Heparin '+p.hep);
 if(p.trf&&p.trf.ya)pr.push('Transfusi '+p.trf.n+' kantong (stok '+p.trf.stok+')');if(p.akses)pr.push('Akses '+p.akses+(p.aksesSt?' ('+p.aksesSt+')':''));
-if(p.progLama)pr.unshift('Sesuai Program HD sebelumnya');if(pr.length){L.push('');L.push('*Program HD*');L.push(pr.join(' | '))}
+if(p.progLama)pr.unshift('Sesuai Program HD sebelumnya');if(pr.length){L.push('');L.push('*3. Program HD:*');L.push(pr.join(' | '))}
 L.push('');const nf=(p.foto&&p.foto.length)||p.nfoto||0;L.push('Mohon cek & jadwalkan di aplikasi Pendaftaran dan Penjadwalan Dialisis:');if(nf)L.push('📎 Foto hasil lab: '+nf+' lembar (tampil di detail pendaftaran, buka link di bawah, login petugas)');L.push(location.href.split('#')[0]+((id&&id!=='tmp')?'#pend='+encodeURIComponent(id):''));return L.join('\n')};
 let WAID='',WASENT=false;
 function waDialog(p,id){WAID=id||'';WAMSG=waMsgOf(p,id);WASENT=false;
