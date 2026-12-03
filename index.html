@@ -56,6 +56,7 @@ dialog table td:first-child,#rg table td:first-child{color:var(--mut);width:42%}
 .lw{max-width:420px;margin:0 auto;padding:26px 18px 30px;text-align:center}
 .lwrap{display:inline-block;background:#fff;border-radius:22px;padding:10px 16px;box-shadow:0 6px 22px rgba(20,100,65,.18)}.logo{width:150px;height:auto;display:block}
 .lw h1{font-size:21px;line-height:1.25;margin:16px 0 4px;color:var(--pri)}.lsub{font-size:13px;color:var(--mut);margin-bottom:16px}
+@keyframes spn{to{transform:rotate(360deg)}}
 .ldesc{font-size:13px;color:var(--mut);margin:14px 4px 0;text-align:center;line-height:1.45}
 .lcard{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(20,100,65,.16);text-align:left}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:12px}.seg button{border:0;background:transparent;padding:10px 6px;border-radius:9px;font-weight:600}.seg button.on{background:var(--pri);color:var(--on)}
@@ -136,7 +137,7 @@ function logout(m){TOK='';ME=null;SL=false;try{localStorage.removeItem('hd_tok')
 function applyRole(){const r=ME&&ME.role==='ruangan',h=!ME||r;[$('#stkw'),$('#main')].forEach(e=>e.style.display=h?'none':'');$('#rg').style.display=r?'':'none';$('#land').style.display=ME?'none':''}
 async function boot(){conflict=false;document.querySelectorAll('.lgi').forEach(i=>i.src=LOGO);applyRole();
 if(!TOK||!ME)return showLand();
-if(ME.role==='ruangan'){renderRg();return}
+if(ME.role==='ruangan'){renderRg();mineLoad();return}
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 render();stat('Memuat dari Drive…');
 try{const r=await api('load');if(!r.ok){if(!r.auth)stat('Gagal memuat: '+(r.error||''),'#c00');return}
@@ -528,13 +529,13 @@ const ketOf=p=>[isC(p)?'CITO':'',p.hbs==='Reaktif'?'HBsAg':'',p.hcv==='Reaktif'?
 
 /* -- Sisi ruangan -- */
 function renderRg(){$('#rg').innerHTML=`<div class="rstk"><div class="rtop"><div style="display:flex;align-items:center"><img class="lgi hl" src="${LOGO}" alt=""><div><b>Ruangan: ${esc(ME.nama)}</b><small>Pendaftaran Dialisis · RSUD Welas Asih</small></div></div><button onclick="logout()">Keluar</button></div><nav><button class="${RT==='form'?'on':''}" onclick="RT='form';renderRg()">Form Pendaftaran</button><button class="${RT==='saya'?'on':''}" onclick="RT='saya';renderRg();mineLoad()">Pendaftaran Saya</button></nav></div>${RT==='form'?pForm():pSaya()}<div class="cr">Inovasi by: Epi Abdul Wahid</div>`;if(RT==='form')pTog()}
-function pForm(){const t=ymd(new Date());return `<div class="card"><h3>A. Permintaan HD</h3>
-<label>Waktu HD${sl('g_waktu',['Pagi (06.00)','Siang (12.15)','Segera / Cito HD'])}</label>
+function pForm(){const t=ymd(new Date());return `<div class="card"><h3>A. Permintaan HD untuk :</h3>
 <label>Tanggal HD<input id="g_tgl" type="date" min="${t}" value="${t}"></label>
+<label>Jam Layanan HD${sl('g_waktu',['Pagi (06.00)','Siang (12.15)','Segera / Cito HD'])}</label>
 <div id="x_cito" style="display:none"><label>Indikasi Cito (wajib)${sl('g_cito',['Hiperkalemia','Edema paru','Asidosis','Alasan lain (tulis manual)'])}</label><div id="x_cito2" style="display:none"><label>Tuliskan alasan Cito<input id="g_cito2"></label></div></div></div>
 <div class="card"><h3>B. Identitas pasien</h3>
 <label>Status pasien${sl('g_status',[ST_TETAP,ST_BARU])}</label>
-<div id="x_tetap" class="note" style="display:none">Pasien jadwal tetap: yang wajib hanya Waktu HD, Tanggal HD, dan identitas (nama, No. RM, jenis kelamin, tanggal lahir, ruangan). DPJP, diagnosa, informed consent, data penunjang, dan program HD tetap tersedia dan sebaiknya diisi bila datanya ada, tetapi boleh dikosongkan; pendaftaran tetap bisa dikirim.</div>
+<div id="x_tetap" class="note" style="display:none">Pasien jadwal tetap: yang wajib hanya Tanggal HD, Jam Layanan HD, dan identitas (nama, No. RM, jenis kelamin, tanggal lahir, ruangan). DPJP, diagnosa, informed consent, data penunjang, dan program HD tetap tersedia dan sebaiknya diisi bila datanya ada, tetapi boleh dikosongkan; pendaftaran tetap bisa dikirim.</div>
 <small>Ketik nama atau No. RM. Jika pasien pernah terdaftar, identitas terisi otomatis.</small>
 <label>Nama pasien<input id="g_nama" autocomplete="off" oninput="lkQ('n')"></label><div id="lk_n"></div>
 <div class="r2"><label>No. RM<input id="g_rm" inputmode="tel" autocomplete="off" oninput="lkQ('r')"></label><label>Jenis kelamin${sl('g_jk',['Laki-laki','Perempuan'])}</label></div><div id="lk_r"></div>
@@ -564,7 +565,7 @@ function pForm(){const t=ymd(new Date());return `<div class="card"><h3>A. Permin
 <div id="x_trf" style="display:none"><div class="r2"><label>Jumlah kantong<input id="g_trfn" inputmode="numeric"></label><label>Stok darah${sl('g_trfs',['Sudah tersedia','Belum tersedia'])}</label></div></div>
 <label>Akses vaskular <span style="color:#d32f2f">(femoral tidak disarankan)</span>${sl('g_akses',['AV Shunt/Cimino','CDL','Femoral'])}</label><input type="hidden" id="g_aksesst">
 <div id="x_av" style="display:none"><label>Status AV Shunt/Cimino${sl('g_avst',['Bisa dipakai HD','Belum dipakai (belum matur)'])}</label></div>
-<div id="x_cdl" style="display:none"><label>Rencana operasi CDL${sl('g_cdl',['Ada','Tidak ada'],'Pilih…')}</label><div id="x_cdl2" style="display:none"><div class="r2"><label>Tanggal operasi CDL<input type="date" id="g_cdltgl" min="${t}" onchange="pTog()"></label><label>Jam operasi CDL<input type="time" id="g_cdljam" onchange="pTog()"></label></div></div></div></div>
+<div id="x_cdl" style="display:none"><label>Status CDL${sl('g_cdl',['Terpasang','Belum terpasang'])}</label><div id="x_cdl2" style="display:none"><div class="r2"><label>Rencana tanggal operasi CDL<input type="date" id="g_cdltgl" min="${t}" onchange="pTog()"></label><label>Rencana jam operasi CDL<input type="time" id="g_cdljam" onchange="pTog()"></label></div></div></div></div>
 <div class="err" id="err"></div><button class="pri big" id="kb" onclick="pKirim()">Kirim pendaftaran</button>`}
 function lhParse(v){const d=String(v||'').replace(/\D/g,'');if(d.length!==8)return'';const dd=+d.slice(0,2),mm=+d.slice(2,4),yy=+d.slice(4),x=new Date(yy,mm-1,dd);if(yy<1900||x.getFullYear()!==yy||x.getMonth()!==mm-1||x.getDate()!==dd||x>new Date())return'';return yy+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0')}
 const lhFmt=iso=>{const a=String(iso||'').slice(0,10).split('-');return a.length===3?a[2]+'/'+a[1]+'/'+a[0]:''};
@@ -572,19 +573,24 @@ function lhIn(){const t=$('#g_lahirt'),d=t.value.replace(/\D/g,'').slice(0,8);t.
 function lhCal(){const g=$('#g_lahir');try{g.showPicker()}catch(e){g.focus();g.click()}}
 function lhCal2(){$('#g_lahirt').value=lhFmt($('#g_lahir').value);pTog()}
 const lewat3=d=>{if(!d)return false;const x=new Date();x.setMonth(x.getMonth()-3);return String(d).slice(0,10)<ymd(x)};
+function showSend(){let o=$('#sendov');if(!o){o=document.createElement('div');o.id='sendov';o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,26,21,.72);display:flex;align-items:center;justify-content:center;padding:24px';o.innerHTML='<div style="background:var(--card);color:var(--tx);border-radius:16px;padding:22px 20px;text-align:center;max-width:300px;box-shadow:0 10px 30px rgba(0,0,0,.3)"><div style="width:34px;height:34px;margin:0 auto 12px;border:4px solid var(--bd);border-top-color:var(--pri);border-radius:50%;animation:spn .8s linear infinite"></div><b>Mengirim pendaftaran…</b><div style="font-size:12px;color:var(--mut);margin-top:6px">Mohon tunggu sebentar, jangan tutup halaman ini.</div></div>';document.body.appendChild(o)}o.style.display='flex'}
+function hideSend(){const o=$('#sendov');if(o)o.style.display='none'}
+function openDeep(){const m=/[#&]pend=([^&\s]+)/.exec(location.hash);if(!m||!ME||ME.role!=='petugas')return;let id='';try{id=decodeURIComponent(m[1])}catch(e){id=m[1]}
+try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+const p=PEND.find(x=>x.id===id);if(!p){toast('Pendaftaran tidak ditemukan (mungkin sudah dihapus)');return}go('pend');pDetail(p.id)}
 function aksesSync(){const a=gv('g_akses'),av=a.startsWith('AV'),cd=a==='CDL',h=$('#g_aksesst'),lg=!!(h&&h.dataset.legacy==='1');
-shw('x_av',av);shw('x_cdl',cd);shw('x_cdl2',cd&&gv('g_cdl')==='Ada'&&!lg);
+shw('x_av',av);shw('x_cdl',cd);shw('x_cdl2',cd&&gv('g_cdl')==='Belum terpasang'&&!lg);
 if(!h||lg)return;let v='';
 if(av)v=gv('g_avst');
-else if(cd){const o=gv('g_cdl');if(o==='Tidak ada')v='Tidak ada rencana operasi CDL';else if(o==='Ada'){const d=gv('g_cdltgl'),j=gv('g_cdljam');v=(d&&j)?'Rencana operasi CDL: '+tglS(d)+' pukul '+j.replace(':','.'):''}}
+else if(cd){const o=gv('g_cdl');if(o==='Terpasang')v='Terpasang';else if(o==='Belum terpasang'){const d=gv('g_cdltgl'),j=gv('g_cdljam');v=(d&&j)?'Belum terpasang, rencana operasi CDL: '+tglS(d)+' pukul '+j.replace(':','.'):''}}
 h.value=v}
 function aksesLoad(ak,st,on){const h=$('#g_aksesst');if(!h)return;
 ['g_avst','g_cdl','g_cdltgl','g_cdljam'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});h.dataset.legacy='';h.value='';
 if(!on)return;
 const a=ak==='AV-Shunt (permanen)'?'AV Shunt/Cimino':(ak||'');const sa=$('#g_akses');if(sa)sa.value=a;
 if(a.startsWith('AV')&&(st==='Bisa dipakai HD'||st==='Belum dipakai (belum matur)'))$('#g_avst').value=st;
-else if(a==='CDL'&&st==='Tidak ada rencana operasi CDL')$('#g_cdl').value='Tidak ada';
-else if(st){h.value=st;h.dataset.legacy='1';if(a==='CDL'&&/^Rencana operasi CDL/.test(st))$('#g_cdl').value='Ada'}}
+else if(a==='CDL'&&(st==='Terpasang'||st==='Sudah terpasang'))$('#g_cdl').value='Terpasang';
+else if(st){h.value=st;h.dataset.legacy='1';if(a==='CDL'&&/^Belum terpasang/.test(st))$('#g_cdl').value='Belum terpasang'}}
 function pTog(){{const iso=gv('g_lahir'),tx=$('#g_lahirt');if(tx){if(iso&&lhParse(tx.value)!==iso)tx.value=lhFmt(iso);else if(!iso&&lhParse(tx.value))tx.value=''}}const c=gv('g_waktu').startsWith('Segera'),baru=gv('g_status')===ST_BARU,pakaiLama=!!(OLD&&$('#g_useskr')&&$('#g_useskr').checked);
 shw('x_cito',c);shw('x_cito2',c&&gv('g_cito').startsWith('Alasan'));
 const t=$('#g_tgl');if(t){if(c){t.value=ymd(new Date());t.disabled=true}else t.disabled=false}
@@ -644,12 +650,12 @@ for(const f of fs.slice(0,room)){const d=await pKecil(f);if(d)FOTO.push(d);else 
 el.value='';pTog();if(bad)toast(bad+' foto tidak bisa dibaca. Coba ambil ulang atau pakai screenshot (JPG/PNG).');else if(fs.length>room)toast('Maksimal 4 foto, sisanya diabaikan')}
 async function pKirim(){aksesSync();const e=[],c=gv('g_waktu').startsWith('Segera'),baru=gv('g_status')===ST_BARU,pakaiLama=!!(OLD&&$('#g_useskr')&&$('#g_useskr').checked);
 const tetap=gv('g_status')===ST_TETAP,wj=baru||(tetap&&!!(OLD&&OLD.exp));
-const wajib=[['g_waktu','Waktu HD'],['g_tgl','Tanggal HD'],['g_nama','Nama'],['g_rm','No. RM'],['g_jk','Jenis kelamin'],['g_lahir','Tanggal lahir'],['g_ruang','Ruangan'],['g_status','Status pasien']];
+const wajib=[['g_tgl','Tanggal HD'],['g_waktu','Jam Layanan HD'],['g_nama','Nama'],['g_rm','No. RM'],['g_jk','Jenis kelamin'],['g_lahir','Tanggal lahir'],['g_ruang','Ruangan'],['g_status','Status pasien']];
 const progLama=$('#g_proglama')&&$('#g_proglama').checked;
 if(!tetap)wajib.push(['g_dpjp','DPJP pengirim'],['g_dx','Diagnosa medis'],['g_thorax','Foto thorax ada/tidak'],...(progLama?[]:[['g_uf','UF'],['g_time','Time dialisis'],['g_qb','QB'],['g_hep','Heparin'],['g_trf','Transfusi darah'],['g_akses','Akses vaskular']]));
 if(wj)wajib.push(['g_hbs','HBsAg'],['g_hiv','Anti HIV'],['g_hcv','Anti HCV']);
 wajib.forEach(([i,n])=>{if(!gv(i).trim())e.push(n)});
-if(!tetap&&!progLama){const a=gv('g_akses');if(a.startsWith('AV')&&!gv('g_avst'))e.push('Status AV Shunt/Cimino');if(a==='CDL'){if(!gv('g_cdl'))e.push('Rencana operasi CDL (ada/tidak ada)');else if(gv('g_cdl')==='Ada'&&!(($('#g_aksesst')||{}).dataset||{}).legacy){if(!gv('g_cdltgl'))e.push('Tanggal operasi CDL');if(!gv('g_cdljam'))e.push('Jam operasi CDL')}}}
+if(!tetap&&!progLama){const a=gv('g_akses');if(a.startsWith('AV')&&!gv('g_avst'))e.push('Status AV Shunt/Cimino');if(a==='CDL'){if(!gv('g_cdl'))e.push('Status CDL (terpasang / belum terpasang)');else if(gv('g_cdl')==='Belum terpasang'&&!(($('#g_aksesst')||{}).dataset||{}).legacy){if(!gv('g_cdltgl'))e.push('Rencana tanggal operasi CDL');if(!gv('g_cdljam'))e.push('Rencana jam operasi CDL')}}}
 {const lt=gv('g_lahirt').trim();if(lt&&!gv('g_lahir')){const ix=e.indexOf('Tanggal lahir');if(ix>=0)e[ix]='Tanggal lahir tidak valid (contoh 02/12/1990, tidak boleh melewati hari ini)'}}
 if(c&&!gv('g_cito'))e.push('Indikasi Cito');if(c&&gv('g_cito').startsWith('Alasan')&&!gv('g_cito2').trim())e.push('Alasan Cito');
 if(!tetap&&gv('g_thorax')==='Ada'&&!gv('g_thx').trim())e.push('Hasil/kesan thorax');
@@ -664,17 +670,17 @@ if(wj&&gv('g_skrtgl')&&lewat3(gv('g_skrtgl')))e.push('Hasil skrining sudah lebih
 if(e.length){$('#err').textContent='Mohon lengkapi: '+e.join(', ');$('#err').scrollIntoView({block:'center'});return}
 const lab={};if($('#g_lab').checked)Object.keys(REF).forEach(k=>{if(gv('l_'+k))lab[k]=gv('l_'+k)});
 const p={tgl:gv('g_tgl')||ymd(new Date()),waktu:gv('g_waktu'),cito:c?(gv('g_cito').startsWith('Alasan')?gv('g_cito2').trim():gv('g_cito')):'',nama:gv('g_nama').trim(),rm:gv('g_rm').trim(),jk:gv('g_jk'),lahir:gv('g_lahir'),ruang:gv('g_ruang').trim(),dpjp:gv('g_dpjp'),dx:gv('g_dx').trim(),ic:$('#g_ic').checked,status:gv('g_status'),thorax:gv('g_thorax'),thx:gv('g_thx').trim(),thxTgl:gv('g_thorax')==='Ada'?gv('g_thxtgl'):'',hbs:gv('g_hbs'),hiv:gv('g_hiv'),hcv:gv('g_hcv'),skrTgl:(gv('g_hbs')||gv('g_hiv')||gv('g_hcv')||FOTO.length||pakaiLama)?gv('g_skrtgl'):'',labTgl:$('#g_lab').checked?gv('g_labtgl'):'',lab,uf:gv('g_uf'),time:gv('g_time'),qb:gv('g_qb'),hep:gv('g_hep'),trf:{ya:gv('g_trf')==='Ya',sel:gv('g_trf'),n:gv('g_trfn'),stok:gv('g_trfs')},akses:gv('g_akses'),aksesSt:gv('g_aksesst'),progLama};
-$('#kb').disabled=true;$('#kb').textContent='Mengirim…';
-try{const r=await api('pendSubmit',{...p,fotoData:FOTO,useOld:pakaiLama});if(!r.ok){$('#err').textContent=r.error||'Gagal mengirim';$('#kb').disabled=false;$('#kb').textContent='Kirim pendaftaran';return}
+$('#kb').disabled=true;$('#kb').textContent='Mengirim…';showSend();
+try{const r=await api('pendSubmit',{...p,fotoData:FOTO,useOld:pakaiLama});if(!r.ok){hideSend();$('#err').textContent=r.error||'Gagal mengirim';$('#kb').disabled=false;$('#kb').textContent='Kirim pendaftaran';return}
 try{const a=mineIds();a.push(r.id);localStorage.setItem('hd_mine',JSON.stringify(a.slice(-60)))}catch(x){}
-FOTO=[];OLD=null;waDialog(p,r.id)}catch(x){$('#err').textContent='Tidak dapat terhubung ke server. Periksa internet lalu coba lagi.';$('#kb').disabled=false;$('#kb').textContent='Kirim pendaftaran'}}
+p.nfoto=FOTO.length;FOTO=[];OLD=null;hideSend();waDialog(p,r.id)}catch(x){hideSend();$('#err').textContent='Tidak dapat terhubung ke server. Periksa internet lalu coba lagi.';$('#kb').disabled=false;$('#kb').textContent='Kirim pendaftaran'}}
 const MSG_TUNGGU='Mohon tunggu dan pantau Rilis Jadwal HD di WAG Pendaftaran HD. Jam kirim pasien harus sesuai Jadwal Rilis. Jika ada keterlambatan atau batal, mohon konfirmasi segera. Terima kasih.';
 const waC=()=>{try{return JSON.parse(localStorage.getItem('hd_wac')||'[]')}catch(e){return[]}};
 const waIGD=p=>/\b(igd|ugd)\b/i.test(String(p.ruang||''));
 const waJudul=p=>waIGD(p)?'PENDAFTARAN HD IGD':'PENDAFTARAN HD RAWAT INAP';
 const waIkonCito=c=>{c=String(c||'').toLowerCase();return c.indexOf('hiperkal')>=0?'\u26A1\uFE0F':c.indexOf('edema')>=0?'\uD83D\uDCA7':c.indexOf('asidosis')>=0?'\uD83E\uDDEA':'\uD83D\uDEA8'};
 const waIkonTgl=s=>{let d='';try{d=String(pd(s).getDate())}catch(e){}return '\uD83D\uDCC5'+d.split('').map(x=>x+'\uFE0F\u20E3').join('')};
-const waMsgOf=p=>{const L=[],u=p.lahir?Math.floor((Date.now()-pd(p.lahir))/31557600000):'';
+const waMsgOf=(p,id)=>{const L=[],u=p.lahir?Math.floor((Date.now()-pd(p.lahir))/31557600000):'';
 if(p.cito){L.push(waIkonCito(p.cito)+' *PENDAFTARAN CITO HD '+(waIGD(p)?'IGD':'RAWAT INAP')+'*');L.push('*Indikasi Cito:* '+p.cito);L.push('*Tanggal:* '+tgl(p.tgl))}else{L.push(waIkonTgl(p.tgl)+' *'+waJudul(p)+'*');L.push('*Waktu HD:* '+tgl(p.tgl)+' · '+p.waktu)}L.push('');
 L.push('Nama: '+p.nama);L.push('RM: '+p.rm+(p.jk?' · '+p.jk:'')+(u!==''&&u>=0?' · '+u+' th':''));L.push('Ruangan: '+p.ruang);
 if(p.dpjp)L.push('DPJP: '+p.dpjp);if(p.dx)L.push('Dx: '+p.dx);if(p.status)L.push('Status: '+p.status);
@@ -684,9 +690,9 @@ if(pn.length){L.push('');L.push('*Penunjang*');L.push(pn.join(' | '))}
 const pr=[];if(p.uf)pr.push('UF '+p.uf+' L');if(p.time)pr.push(p.time+' jam');if(p.qb)pr.push('QB '+p.qb);if(p.hep)pr.push('Heparin '+p.hep);
 if(p.trf&&p.trf.ya)pr.push('Transfusi '+p.trf.n+' kantong (stok '+p.trf.stok+')');if(p.akses)pr.push('Akses '+p.akses+(p.aksesSt?' ('+p.aksesSt+')':''));
 if(p.progLama)pr.unshift('Sesuai Program HD sebelumnya');if(pr.length){L.push('');L.push('*Program HD*');L.push(pr.join(' | '))}
-L.push('');L.push('Mohon cek & jadwalkan di aplikasi Pendaftaran dan Penjadwalan Dialisis:');L.push(location.href.split('#')[0]);return L.join('\n')};
+L.push('');const nf=(p.foto&&p.foto.length)||p.nfoto||0;L.push('Mohon cek & jadwalkan di aplikasi Pendaftaran dan Penjadwalan Dialisis:');if(nf)L.push('📎 Foto hasil lab: '+nf+' lembar (tampil di detail pendaftaran, buka link di bawah, login petugas)');L.push(location.href.split('#')[0]+((id&&id!=='tmp')?'#pend='+encodeURIComponent(id):''));return L.join('\n')};
 let WAID='',WASENT=false;
-function waDialog(p,id){WAID=id||'';WAMSG=waMsgOf(p);WASENT=false;
+function waDialog(p,id){WAID=id||'';WAMSG=waMsgOf(p,id);WASENT=false;
 MINE=[Object.assign({},p,{id:id||'tmp',ts:Date.now(),st:'Menunggu',foto:[]})];RT='saya';renderRg();mineLoad();window.scrollTo(0,0);waBox(p)}
 function waBox(p){const d=$('#dlg');d.dataset.lock='1';
 d.innerHTML=`<h3>Pendaftaran terkirim ✓</h3><small><b>${esc(p.nama)}</b> · RM ${esc(p.rm)} sudah tersimpan di menu <b>Pendaftaran Saya</b>.</small><div class="note" style="margin:10px 0">${MSG_TUNGGU}</div>
@@ -698,7 +704,7 @@ function waCopy(q){try{navigator.clipboard.writeText(WAMSG);if(!q)toast('Ringkas
 function waOk(){if(WAID){try{const a=waC();a.push(WAID);localStorage.setItem('hd_wac',JSON.stringify(a.slice(-60)))}catch(x){}}
 const d=$('#dlg');d.dataset.lock='';d.close();if(RT==='saya')renderRg();
 if(WA_GRUP){waCopy(1);window.open(WA_GRUP,'_blank')}else window.open('https://wa.me/'+(WA_KARU||WA_PETUGAS)+'?text='+encodeURIComponent(WAMSG),'_blank')}
-function waUlang(id){const p=MINE.find(x=>x.id===id);if(!p)return;WAID=id;WAMSG=waMsgOf(p);WASENT=false;waBox(p)}
+function waUlang(id){const p=MINE.find(x=>x.id===id);if(!p)return;WAID=id;WAMSG=waMsgOf(p,id);WASENT=false;waBox(p)}
 document.addEventListener('cancel',e=>{if(e.target.id==='dlg'&&e.target.dataset.lock==='1')e.preventDefault()},true);
 const mineIds=()=>{try{return JSON.parse(localStorage.getItem('hd_mine')||'[]')}catch(e){return[]}};
 async function mineLoad(){try{const r=await api('pendMine',{ids:mineIds()});if(r.ok){MINE=r.data;if(RT==='saya')renderRg()}}catch(e){}}
@@ -717,7 +723,7 @@ if(!ch.length)return;try{const r=await api('pendSync',{list:ch});if(r.ok)ch.forE
 async function pendRefresh(force){if(!TOK||!ME||ME.role!=='petugas')return;if(!force&&Date.now()-pLast<10000)return;pLast=Date.now();
 try{const r=await api('pendList');if(!r.ok)return;PEND=r.data;const nw=PEND.filter(x=>x.st==='Menunggu'&&(!seen||!seen.has(x.id)));
 if(seen&&nw.length)toast(nw.some(isC)?'🚨 PENDAFTARAN CITO HD BARU':'🔔 Ada '+nw.length+' pendaftaran HD baru');
-seen=new Set(PEND.map(x=>x.id));pSync();pHitung();if(V==='pend')render()}catch(e){}}
+seen=new Set(PEND.map(x=>x.id));pSync();pHitung();if(V==='pend')render();openDeep()}catch(e){}}
 setInterval(()=>{if(!document.hidden)pendRefresh()},60000);
 const pTags=p=>`${isC(p)?`<span class="b cito">CITO · ${esc(p.cito)}</span>`:''}${p.hbs==='Reaktif'?'<span class="b hbs">HBsAg Reaktif</span>':''}${p.hcv==='Reaktif'?'<span class="b hcv">HCV Reaktif</span>':''}${p.hiv==='Reaktif'?'<span class="b hiv">HIV Reaktif</span>':''}${p.trf&&p.trf.ya?`<span class="b ${p.trf.stok==='Sudah tersedia'?'ok':'no'}">Transfusi ${esc(p.trf.n)} kantong · darah ${p.trf.stok==='Sudah tersedia'?'ada':'belum ada'}</span>`:''}${(p.foto||[]).length?`<span class="b ok">Lampiran lab ${p.foto.length}</span>`:isBaru(p)?'<span class="b no">Tanpa lampiran lab</span>':''}`;
 function vPend(){const rows=PEND.map(p=>({p,d:pStat(p)})),bel=rows.filter(x=>x.d.st!=='Dijadwalkan'&&x.d.st!=='Ditutup'),jd=rows.filter(x=>x.d.st==='Dijadwalkan'),tt=rows.filter(x=>x.d.st==='Ditutup');
