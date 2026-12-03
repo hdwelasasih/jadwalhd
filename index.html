@@ -518,7 +518,7 @@ const sl=(id,o,ph='Pilih…')=>`<select id="${id}" onchange="pTog()"><option val
 const RK=['Reaktif','Non Reaktif'];
 const DPJPS=['dr. Muhammad Fitriandi Budiman, Sp.PD., Subsp.G.H. (K)','dr. Apen Afgani, Sp.PD., M.Kes'];
 /* rujukan dewasa umum; ubah angka di sini bila rujukan lab RS berbeda */
-const REF={hb:{n:'Hb',u:'g/dL',L:[13,17.5],P:[12,16]},trom:{n:'Trombosit',u:'/µL',a:[150000,450000]},ur:{n:'Ureum',u:'mg/dL',a:[10,50]},kr:{n:'Kreatinin',u:'mg/dL',L:[0.7,1.3],P:[0.5,1.1]},na:{n:'Natrium',u:'mmol/L',a:[135,145]},k:{n:'Kalium',u:'mmol/L',a:[3.5,5.0]}};
+const REF={hb:{n:'Hb',u:'g/dL',L:[13,17.5],P:[12,16]},trom:{n:'Trombosit',u:'/µL',a:[150000,450000]},ur:{n:'Ureum',u:'mg/dL',a:[10,99.99]},kr:{n:'Kreatinin',u:'mg/dL',L:[0.7,1.3],P:[0.5,1.1]},na:{n:'Natrium',u:'mmol/L',a:[135,145]},k:{n:'Kalium',u:'mmol/L',a:[3.5,5.0]}};
 const jkc=j=>j==='Laki-laki'?'L':j==='Perempuan'?'P':'';
 function abn(k,val,jk){const r=REF[k];let x=parseFloat(String(val).replace(',','.'));if(isNaN(x))return false;if(k==='trom'&&x>0&&x<1000)x*=1000;const g=r.a||r[jk]||[Math.min(r.L[0],r.P[0]),Math.max(r.L[1],r.P[1])];return x<g[0]||x>g[1]}
 function pUsia(s){if(!s)return'';const d=new Date(s),n=new Date();let y=n.getFullYear()-d.getFullYear(),m=n.getMonth()-d.getMonth();if(n.getDate()<d.getDate())m--;if(m<0){y--;m+=12}return y>=0?y+' th '+m+' bln':''}
@@ -702,14 +702,20 @@ d.innerHTML=`<h3>Pendaftaran terkirim ✓</h3><small><b>${esc(p.nama)}</b> · RM
 if(!d.open)d.showModal()}
 function waCopy(q){try{navigator.clipboard.writeText(WAMSG);if(!q)toast('Ringkasan disalin')}catch(e){const r=document.createRange();r.selectNodeContents($('#wapre'));const x=getSelection();x.removeAllRanges();x.addRange(r);if(!q)toast('Tekan lama lalu Salin')}}
 function waOk(){if(WAID){try{const a=waC();a.push(WAID);localStorage.setItem('hd_wac',JSON.stringify(a.slice(-60)))}catch(x){}}
+if(!WA_MOB){waDesk();return}
 const d=$('#dlg');d.dataset.lock='';d.close();if(RT==='saya')renderRg();
-if(WA_GRUP){waCopy(1);window.open(WA_GRUP,'_blank')}else window.open('https://wa.me/'+(WA_KARU||WA_PETUGAS)+'?text='+encodeURIComponent(WAMSG),'_blank')}
+if(WA_GRUP){waCopy(1);toast('Ringkasan disalin. Tempel di grup lalu kirim.');window.open(WA_GRUP,'_blank')}else window.open('https://wa.me/'+(WA_KARU||WA_PETUGAS)+'?text='+encodeURIComponent(WAMSG),'_blank')}
+const WA_MOB=/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
+function waWeb(){const ph=WA_KARU||WA_PETUGAS;window.open(WA_GRUP||('https://web.whatsapp.com/send?'+(ph?'phone='+ph+'&':'')+'text='+encodeURIComponent(WAMSG)),'_blank')}
+function waDesk(){waCopy(1);waWeb();const d=$('#dlg');d.dataset.lock='1';
+d.innerHTML=`<h3>Ringkasan siap dikirim ✓</h3><small>WhatsApp Web dibuka di tab baru dan ringkasan sudah <b>disalin</b>. Kalau kolom pesan masih kosong, tempel (Ctrl+V) di grup WA Pendaftaran HD.</small><pre id="wapre" style="white-space:pre-wrap;word-break:break-word;max-height:38vh;overflow:auto;font:12px/1.45 inherit;font-family:inherit;border:1px solid var(--bd);border-radius:10px;padding:10px;margin:10px 0;background:var(--card)">${esc(WAMSG)}</pre><div class="r2"><button class="pri" onclick="waCopy()">📋 Salin ringkasan</button><button onclick="waWeb()">Buka WhatsApp Web lagi</button></div><button style="width:100%;margin-top:8px" onclick="waTutup()">Selesai</button>`}
+function waTutup(){const d=$('#dlg');d.dataset.lock='';d.close();if(RT==='saya')renderRg()}
 function waUlang(id){const p=MINE.find(x=>x.id===id);if(!p)return;WAID=id;WAMSG=waMsgOf(p,id);WASENT=false;waBox(p)}
 document.addEventListener('cancel',e=>{if(e.target.id==='dlg'&&e.target.dataset.lock==='1')e.preventDefault()},true);
 const mineIds=()=>{try{return JSON.parse(localStorage.getItem('hd_mine')||'[]')}catch(e){return[]}};
 async function mineLoad(){try{const r=await api('pendMine',{ids:mineIds()});if(r.ok){MINE=r.data;if(RT==='saya')renderRg()}}catch(e){}}
 const pSt=p=>p.st==='Dijadwalkan'&&p.jad?`<span class="b ok">Dijadwalkan ${tgl(p.jad.tgl)} · ${sj(p.jad)} Lt.${p.jad.lantai}</span>`:p.st==='Dibatalkan'?'<span class="b no">Jadwal dibatalkan · menunggu dijadwalkan ulang</span>':p.st==='Ditutup'?'<span class="b">Pendaftaran ditutup petugas HD'+(p.alasan?' · '+esc(p.alasan):'')+'</span>':'<span class="b no">Menunggu petugas HD</span>';
-function pSaya(){const a=[...MINE].sort((x,y)=>y.ts-x.ts);return `<div class="note" style="margin:0 0 8px">${MSG_TUNGGU}</div><small style="margin-bottom:6px">Menampilkan pendaftaran yang dikirim dari perangkat ini.</small>`+(a.length?a.map(p=>`<div class="card"><b>${esc(p.nama)}</b> <small style="display:inline">· RM ${esc(p.rm)} · ${esc(p.ruang)}</small><div>${isC(p)?'<span class="b cito">CITO</span>':''}<span class="b">${esc(p.waktu)}</span>${pSt(p)}${p.id!=='tmp'&&!waC().includes(p.id)?`<span class="b no">⚠ Belum konfirmasi WA</span><button class="pri" style="margin-left:4px" onclick="waUlang('${p.id}')">Kirim ringkasan WA</button>`:''}</div></div>`).join(''):'<div class="card mut">Belum ada pendaftaran.</div>')}
+function pSaya(){const a=[...MINE].sort((x,y)=>y.ts-x.ts);return `<div class="note" style="margin:0 0 8px">${MSG_TUNGGU}</div><small style="margin-bottom:6px">Menampilkan pendaftaran yang dikirim dari perangkat ini.</small>`+(a.length?a.map(p=>`<div class="card"><b>${esc(p.nama)}</b> <small style="display:inline">· RM ${esc(p.rm)} · ${esc(p.ruang)}</small><div>${isC(p)?'<span class="b cito">CITO</span>':''}<span class="b">${esc(p.waktu)}</span>${pSt(p)}${p.id!=='tmp'&&!waC().includes(p.id)?`<span class="b no">⚠ Belum konfirmasi WA</span><button class="pri" style="margin-left:4px" onclick="waUlang('${p.id}')">Kirim ringkasan WA</button>`:(p.id!=='tmp'?`<button style="margin-left:4px" onclick="waUlang('${p.id}')">Kirim ulang ringkasan WA</button>`:'')}</div></div>`).join(''):'<div class="card mut">Belum ada pendaftaran.</div>')}
 
 /* -- Sisi petugas HD -- */
 /* status pendaftaran dihitung dari jadwal harian: ditarik / dibatalkan / pindah shift / dihapus */
