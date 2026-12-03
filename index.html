@@ -56,6 +56,7 @@ dialog table td:first-child,#rg table td:first-child{color:var(--mut);width:42%}
 .lw{max-width:420px;margin:0 auto;padding:26px 18px 30px;text-align:center}
 .lwrap{display:inline-block;background:#fff;border-radius:22px;padding:10px 16px;box-shadow:0 6px 22px rgba(20,100,65,.18)}.logo{width:150px;height:auto;display:block}
 .lw h1{font-size:21px;line-height:1.25;margin:16px 0 4px;color:var(--pri)}.lsub{font-size:13px;color:var(--mut);margin-bottom:16px}
+.ldesc{font-size:13px;color:var(--mut);margin:14px 4px 0;text-align:center;line-height:1.45}
 .lcard{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(20,100,65,.16);text-align:left}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:12px}.seg button{border:0;background:transparent;padding:10px 6px;border-radius:9px;font-weight:600}.seg button.on{background:var(--pri);color:var(--on)}
 #land label{display:block;margin:12px 0 0;font-size:12px;color:var(--mut)}#land label input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px}
@@ -77,7 +78,7 @@ dialog table td:first-child,#rg table td:first-child{color:var(--mut);width:42%}
 .ch{font-size:12px;color:var(--mut);font-weight:600;margin:4px 0 2px}.mc{min-width:0}
 .mp{display:flex;gap:6px;align-items:flex-start;border-bottom:1px solid var(--bd);padding:5px 2px}.mp .no{width:20px;text-align:right;color:var(--mut);flex:none}.mp .mi{flex:1;min-width:0;overflow-wrap:anywhere}.mp .mi small{display:block}.mp .ma{display:flex;gap:4px;margin-top:3px}.mp .ma button{padding:2px 7px;border-radius:6px}
 .dys .dr{display:flex;align-items:center;gap:8px;margin-top:5px}.dys .dr label{display:flex;align-items:center;gap:5px;margin:0;min-width:70px}.dys .dr input[type=checkbox]{width:auto;margin:0}.dys .dr select{flex:1;padding:5px 8px}.dys .dr select:disabled{opacity:.45}
-</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f766e"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jadwal HD"></head><body><div id="land" style="display:none"><div class="lw"><div class="lwrap"><img class="lgi logo" alt="RSUD Welas Asih"></div><h1>Pendaftaran dan Penjadwalan Dialisis</h1><div class="lsub">Instalasi Hemodialisa · RSUD Welas Asih<br>Provinsi Jawa Barat</div><div class="lcard"><div class="seg"><button id="sg2" class="on" onclick="lMode(2)">Pendaftaran Dialisis</button><button id="sg1" onclick="lMode(1)">Jadwal HD</button></div><div id="lp2"><div id="l_ruang_w"></div><div id="l_kode_w" style="display:none"><label>Kode ruangan<input id="l_kode" type="password"></label></div></div><div id="lp1" style="display:none"><label>PIN petugas<input id="l_pin" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')doLogin()"></label></div><div id="l_err" class="err"></div><button class="pri big" id="lb" onclick="doLogin()">Masuk</button></div><div class="cr">Inovasi by: Epi Abdul Wahid</div></div></div>
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f766e"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jadwal HD"></head><body><div id="land" style="display:none"><div class="lw"><div class="lwrap"><img class="lgi logo" alt="RSUD Welas Asih"></div><h1>Pendaftaran dan Penjadwalan Dialisis</h1><div class="lsub">Instalasi Hemodialisa · RSUD Welas Asih<br>Provinsi Jawa Barat</div><div class="lcard"><div class="seg"><button id="sg2" class="on" onclick="lMode(2)">Pendaftaran Dialisis</button><button id="sg1" onclick="lMode(1)">Jadwal HD</button></div><div id="lp2"><div id="l_ruang_w"></div><div id="l_kode_w" style="display:none"><label>Kode ruangan<input id="l_kode" type="password"></label></div></div><div id="lp1" style="display:none"><label>PIN petugas<input id="l_pin" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')doLogin()"></label></div><div id="l_err" class="err"></div><button class="pri big" id="lb" onclick="doLogin()">Masuk</button></div><div class="ldesc">Formulir pendaftaran layanan Hemodialisa (HD) RSUD Welas Asih.</div><div class="cr">By. Epi Abdul Wahid_HD</div></div></div>
 <div id="stkw"><div class="top"><h1><img class="lgi hl" alt="">Pendaftaran &amp; Penjadwalan HD</h1><span id="sync" class="mut" onclick="boot()" style="cursor:pointer;flex:1"></span><input type="date" id="dt" onchange="cur=this.value;mon=cur.slice(0,7);render()"><button onclick="logout()">Keluar</button></div>
 <nav><button data-v="dash" onclick="go('dash')">Dasbor</button><button data-v="harian" onclick="go('harian')">Jadwal Harian</button><button data-v="pend" onclick="go('pend')">Pendaftaran <b id="pb"></b></button><button data-v="rilis" onclick="go('rilis')">Rilis per Shift</button><button data-v="master" onclick="go('master')">Pasien Tetap</button><button data-v="riwayat" onclick="go('riwayat')">Riwayat</button></nav><div id="vbar"></div></div>
 <div id="main"></div><div class="cr">Inovasi by: Epi Abdul Wahid</div><div id="rg" style="display:none"></div><dialog id="dlg"></dialog><div id="toast"></div>
@@ -123,7 +124,7 @@ function ruHide(){const l=$('#l_ruang_dd');if(l)l.style.display='none'}
 function ruPick(v){const i=$('#l_ruang');i.value=v;ruHide();i.focus()}
 function ruToggle(){const l=$('#l_ruang_dd');if(l.style.display==='none')ruShow(true);else ruHide()}
 function renderRuang(){const w=$('#l_ruang_w');if(!w)return;let last='';try{last=localStorage.getItem('hd_ruang')||''}catch(e){}
-w.innerHTML=`<div class="cbl">Nama ruangan</div><div class="cb"><input id="l_ruang" placeholder="Ketik atau pilih ruangan…" autocomplete="off" value="${esc(last)}" oninput="ruShow(false)" onfocus="this.select()" onblur="setTimeout(ruHide,150)" onkeydown="if(event.key==='Enter'){ruHide();doLogin()}else if(event.key==='Escape')ruHide()"><button type="button" class="cbt" aria-label="Tampilkan daftar ruangan" onmousedown="event.preventDefault()" onclick="ruToggle()">▾</button><div id="l_ruang_dd" class="cbd" style="display:none"></div></div><small>Ketik huruf awal untuk melihat saran, atau ketuk tanda ▾ untuk memilih dari daftar (urut abjad). Ruangan yang belum ada di daftar tetap bisa diketik dan otomatis tersimpan.</small>`}
+w.innerHTML=`<div class="cbl">Nama ruangan</div><div class="cb"><input id="l_ruang" placeholder="Ketik atau pilih ruangan…" autocomplete="off" value="${esc(last)}" oninput="ruShow(false)" onfocus="this.select()" onblur="setTimeout(ruHide,150)" onkeydown="if(event.key==='Enter'){ruHide();doLogin()}else if(event.key==='Escape')ruHide()"><button type="button" class="cbt" aria-label="Tampilkan daftar ruangan" onmousedown="event.preventDefault()" onclick="ruToggle()">▾</button><div id="l_ruang_dd" class="cbd" style="display:none"></div></div>`}
 async function doLogin(){const pay=LM===1?{mode:'petugas',pin:$('#l_pin').value.trim()}:{mode:'ruangan',ruang:getRuang(),kode:$('#l_kode').value.trim()};
 if(LM===1&&!pay.pin)return lerr('Masukkan PIN petugas');if(LM===2&&!pay.ruang)return lerr('Isi nama ruangan');
 $('#lb').disabled=true;$('#lb').textContent='Memproses…';lerr('');
@@ -561,7 +562,9 @@ function pForm(){const t=ymd(new Date());return `<div class="card"><h3>A. Permin
 <label>Heparin${sl('g_hep',['Free heparin','Standar','Minimal'])}</label>
 <label>Transfusi darah${sl('g_trf',['Ya','Tidak'])}</label>
 <div id="x_trf" style="display:none"><div class="r2"><label>Jumlah kantong<input id="g_trfn" inputmode="numeric"></label><label>Stok darah${sl('g_trfs',['Sudah tersedia','Belum tersedia'])}</label></div></div>
-<div class="r2"><label>Akses vaskular <span style="color:#d32f2f">(femoral tidak disarankan)</span>${sl('g_akses',['AV-Shunt (permanen)','CDL','Femoral'])}</label><label>Status akses${sl('g_aksesst',['Sudah terpasang','Belum terpasang'])}</label></div></div>
+<label>Akses vaskular <span style="color:#d32f2f">(femoral tidak disarankan)</span>${sl('g_akses',['AV Shunt/Cimino','CDL','Femoral'])}</label><input type="hidden" id="g_aksesst">
+<div id="x_av" style="display:none"><label>Status AV Shunt/Cimino${sl('g_avst',['Bisa dipakai HD','Belum dipakai (belum matur)'])}</label></div>
+<div id="x_cdl" style="display:none"><label>Rencana operasi CDL${sl('g_cdl',['Ada','Tidak ada'],'Pilih…')}</label><div id="x_cdl2" style="display:none"><div class="r2"><label>Tanggal operasi CDL<input type="date" id="g_cdltgl" min="${t}" onchange="pTog()"></label><label>Jam operasi CDL<input type="time" id="g_cdljam" onchange="pTog()"></label></div></div></div></div>
 <div class="err" id="err"></div><button class="pri big" id="kb" onclick="pKirim()">Kirim pendaftaran</button>`}
 function lhParse(v){const d=String(v||'').replace(/\D/g,'');if(d.length!==8)return'';const dd=+d.slice(0,2),mm=+d.slice(2,4),yy=+d.slice(4),x=new Date(yy,mm-1,dd);if(yy<1900||x.getFullYear()!==yy||x.getMonth()!==mm-1||x.getDate()!==dd||x>new Date())return'';return yy+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0')}
 const lhFmt=iso=>{const a=String(iso||'').slice(0,10).split('-');return a.length===3?a[2]+'/'+a[1]+'/'+a[0]:''};
@@ -569,10 +572,23 @@ function lhIn(){const t=$('#g_lahirt'),d=t.value.replace(/\D/g,'').slice(0,8);t.
 function lhCal(){const g=$('#g_lahir');try{g.showPicker()}catch(e){g.focus();g.click()}}
 function lhCal2(){$('#g_lahirt').value=lhFmt($('#g_lahir').value);pTog()}
 const lewat3=d=>{if(!d)return false;const x=new Date();x.setMonth(x.getMonth()-3);return String(d).slice(0,10)<ymd(x)};
+function aksesSync(){const a=gv('g_akses'),av=a.startsWith('AV'),cd=a==='CDL',h=$('#g_aksesst'),lg=!!(h&&h.dataset.legacy==='1');
+shw('x_av',av);shw('x_cdl',cd);shw('x_cdl2',cd&&gv('g_cdl')==='Ada'&&!lg);
+if(!h||lg)return;let v='';
+if(av)v=gv('g_avst');
+else if(cd){const o=gv('g_cdl');if(o==='Tidak ada')v='Tidak ada rencana operasi CDL';else if(o==='Ada'){const d=gv('g_cdltgl'),j=gv('g_cdljam');v=(d&&j)?'Rencana operasi CDL: '+tglS(d)+' pukul '+j.replace(':','.'):''}}
+h.value=v}
+function aksesLoad(ak,st,on){const h=$('#g_aksesst');if(!h)return;
+['g_avst','g_cdl','g_cdltgl','g_cdljam'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});h.dataset.legacy='';h.value='';
+if(!on)return;
+const a=ak==='AV-Shunt (permanen)'?'AV Shunt/Cimino':(ak||'');const sa=$('#g_akses');if(sa)sa.value=a;
+if(a.startsWith('AV')&&(st==='Bisa dipakai HD'||st==='Belum dipakai (belum matur)'))$('#g_avst').value=st;
+else if(a==='CDL'&&st==='Tidak ada rencana operasi CDL')$('#g_cdl').value='Tidak ada';
+else if(st){h.value=st;h.dataset.legacy='1';if(a==='CDL'&&/^Rencana operasi CDL/.test(st))$('#g_cdl').value='Ada'}}
 function pTog(){{const iso=gv('g_lahir'),tx=$('#g_lahirt');if(tx){if(iso&&lhParse(tx.value)!==iso)tx.value=lhFmt(iso);else if(!iso&&lhParse(tx.value))tx.value=''}}const c=gv('g_waktu').startsWith('Segera'),baru=gv('g_status')===ST_BARU,pakaiLama=!!(OLD&&$('#g_useskr')&&$('#g_useskr').checked);
 shw('x_cito',c);shw('x_cito2',c&&gv('g_cito').startsWith('Alasan'));
 const t=$('#g_tgl');if(t){if(c){t.value=ymd(new Date());t.disabled=true}else t.disabled=false}
-{const ot=gv('g_status')===ST_TETAP?'':'';const a=$('#x_oc'),b=$('#x_od');if(a)a.textContent=ot;if(b)b.textContent=ot}shw('x_thx',gv('g_thorax')==='Ada');shw('x_lab',$('#g_lab')&&$('#g_lab').checked);shw('x_trf',gv('g_trf')==='Ya');
+{const ot=gv('g_status')===ST_TETAP?'':'';const a=$('#x_oc'),b=$('#x_od');if(a)a.textContent=ot;if(b)b.textContent=ot}shw('x_thx',gv('g_thorax')==='Ada');shw('x_lab',$('#g_lab')&&$('#g_lab').checked);shw('x_trf',gv('g_trf')==='Ya');aksesSync();
 $('#usia').textContent=pUsia(gv('g_lahir'))||'-';
 const wj=baru||(gv('g_status')===ST_TETAP&&!!(OLD&&OLD.exp));$('#x_skr').textContent=wj?(baru?'(wajib diisi)':'(wajib diperbarui: hasil terakhir lebih dari 3 bulan)'):'';
 $('#x_foto_req').textContent=wj?(pakaiLama?'(tidak perlu: memakai hasil skrining sebelumnya yang belum lewat 3 bulan)':baru?'(WAJIB untuk pasien belum punya jadwal tetap)':'(WAJIB: hasil skrining terakhir sudah lebih dari 3 bulan)'):'';
@@ -601,14 +617,14 @@ if(ex.length>1){LK=ex;$('#lk_r').innerHTML=`<div class="note">Ada ${ex.length} p
 if(L.length){LK=L;$('#lk_n').innerHTML='<div class="note">Pasien serupa pernah terdaftar. Ketuk untuk mengisi otomatis:</div>'+lkBtns(L)}
 }catch(e){}},450)}
 function oldReset(){if(!OLD)return;['x_old','x_thxold','x_labold','x_progold'].forEach(i=>{const o=$('#'+i);if(o){o.style.display='none';o.innerHTML=''}});
-['g_thorax','g_thx','g_thxtgl','g_hbs','g_hiv','g_hcv','g_skrtgl','g_lab','g_labtgl','g_uf','g_time','g_qb','g_hep','g_trf','g_trfn','g_trfs','g_akses','g_aksesst',...Object.keys(REF).map(k=>'l_'+k)].forEach(i=>{const e=$('#'+i);if(!e)return;e.disabled=false;if(e.type==='checkbox')e.checked=false;else e.value=''});OLD=null}
+['g_thorax','g_thx','g_thxtgl','g_hbs','g_hiv','g_hcv','g_skrtgl','g_lab','g_labtgl','g_uf','g_time','g_qb','g_hep','g_trf','g_trfn','g_trfs','g_akses','g_aksesst','g_avst','g_cdl','g_cdltgl','g_cdljam',...Object.keys(REF).map(k=>'l_'+k)].forEach(i=>{const e=$('#'+i);if(!e)return;e.disabled=false;if(e.type==='checkbox')e.checked=false;else e.value=''});{const h=$('#g_aksesst');if(h)h.dataset.legacy=''}OLD=null}
 /* centang "pakai data terakhir": isi dari data lama dan kunci; hapus centang = isi baru */
 function pakai(k){const cb=$('#'+(k==='prog'?'g_proglama':'g_use'+k)),on=!!(cb&&cb.checked),p=(OLD&&OLD.pen)||{},c=LKP||{};
 const set=m=>Object.keys(m).forEach(i=>{const e=$('#'+i);if(e)e.value=on?(m[i]||''):''}),dis=(ids,v)=>ids.forEach(i=>{const e=$('#'+i);if(e)e.disabled=v});
 if(k==='thx'){set({g_thorax:p.thorax,g_thx:p.thx,g_thxtgl:p.thxTgl});dis(['g_thorax','g_thx'],on);dis(['g_thxtgl'],on&&!!p.thxTgl)}
 if(k==='skr'){set({g_hbs:c.hbs,g_hiv:c.hiv,g_hcv:c.hcv,g_skrtgl:c.skrTgl});dis(['g_hbs','g_hiv','g_hcv'],on);dis(['g_skrtgl'],on&&!!c.skrTgl)}
 if(k==='lab'){const L=p.lab||{},ks=Object.keys(REF).map(x=>'l_'+x);ks.forEach(i=>{const e=$('#'+i);if(e)e.value=on?(L[i.slice(2)]||''):''});set({g_labtgl:p.labTgl});$('#g_lab').checked=on;dis(ks,on);dis(['g_lab'],on);dis(['g_labtgl'],on&&!!p.labTgl)}
-if(k==='prog'){const r=p.prog||{},t=r.trf||{};set({g_uf:r.uf,g_time:r.time,g_qb:r.qb,g_hep:r.hep,g_trf:t.sel||(t.ya?'Ya':(r.uf?'Tidak':'')),g_trfn:t.n,g_trfs:t.stok,g_akses:r.akses,g_aksesst:r.aksesSt});dis(['g_uf','g_time','g_qb','g_hep','g_trf','g_trfn','g_trfs','g_akses','g_aksesst'],on)}
+if(k==='prog'){const r=p.prog||{},t=r.trf||{};set({g_uf:r.uf,g_time:r.time,g_qb:r.qb,g_hep:r.hep,g_trf:t.sel||(t.ya?'Ya':(r.uf?'Tidak':'')),g_trfn:t.n,g_trfs:t.stok,g_akses:r.akses,g_aksesst:r.aksesSt});aksesLoad(r.akses,r.aksesSt,on);dis(['g_uf','g_time','g_qb','g_hep','g_trf','g_trfn','g_trfs','g_akses','g_avst','g_cdl','g_cdltgl','g_cdljam'],on)}
 pTog()}
 function lkPick(i){const c=LK[i];LKP=c;$('#g_nama').value=c.nama;$('#g_rm').value=c.rm;if(c.lahir)$('#g_lahir').value=c.lahir;if(c.jk)$('#g_jk').value=c.jk;
 $('#lk_r').innerHTML='';$('#lk_n').innerHTML='<div class="note">✓ Identitas terisi otomatis dari data pasien yang pernah terdaftar.'+(c.lahir&&c.jk?' Periksa kembali.':' Lengkapi jenis kelamin / tanggal lahir yang masih kosong.')+'</div>';if(c.tetap)$('#g_status').value=ST_TETAP;
@@ -626,13 +642,14 @@ async function pFoto(el){const fs=[...el.files],room=4-FOTO.length;if(!fs.length
 const fc=$('#x_fcnt');if(fc)fc.textContent='Memproses foto…';let bad=0;
 for(const f of fs.slice(0,room)){const d=await pKecil(f);if(d)FOTO.push(d);else bad++}
 el.value='';pTog();if(bad)toast(bad+' foto tidak bisa dibaca. Coba ambil ulang atau pakai screenshot (JPG/PNG).');else if(fs.length>room)toast('Maksimal 4 foto, sisanya diabaikan')}
-async function pKirim(){const e=[],c=gv('g_waktu').startsWith('Segera'),baru=gv('g_status')===ST_BARU,pakaiLama=!!(OLD&&$('#g_useskr')&&$('#g_useskr').checked);
+async function pKirim(){aksesSync();const e=[],c=gv('g_waktu').startsWith('Segera'),baru=gv('g_status')===ST_BARU,pakaiLama=!!(OLD&&$('#g_useskr')&&$('#g_useskr').checked);
 const tetap=gv('g_status')===ST_TETAP,wj=baru||(tetap&&!!(OLD&&OLD.exp));
 const wajib=[['g_waktu','Waktu HD'],['g_tgl','Tanggal HD'],['g_nama','Nama'],['g_rm','No. RM'],['g_jk','Jenis kelamin'],['g_lahir','Tanggal lahir'],['g_ruang','Ruangan'],['g_status','Status pasien']];
 const progLama=$('#g_proglama')&&$('#g_proglama').checked;
-if(!tetap)wajib.push(['g_dpjp','DPJP pengirim'],['g_dx','Diagnosa medis'],['g_thorax','Foto thorax ada/tidak'],...(progLama?[]:[['g_uf','UF'],['g_time','Time dialisis'],['g_qb','QB'],['g_hep','Heparin'],['g_trf','Transfusi darah'],['g_akses','Akses vaskular'],['g_aksesst','Status akses']]));
+if(!tetap)wajib.push(['g_dpjp','DPJP pengirim'],['g_dx','Diagnosa medis'],['g_thorax','Foto thorax ada/tidak'],...(progLama?[]:[['g_uf','UF'],['g_time','Time dialisis'],['g_qb','QB'],['g_hep','Heparin'],['g_trf','Transfusi darah'],['g_akses','Akses vaskular']]));
 if(wj)wajib.push(['g_hbs','HBsAg'],['g_hiv','Anti HIV'],['g_hcv','Anti HCV']);
 wajib.forEach(([i,n])=>{if(!gv(i).trim())e.push(n)});
+if(!tetap&&!progLama){const a=gv('g_akses');if(a.startsWith('AV')&&!gv('g_avst'))e.push('Status AV Shunt/Cimino');if(a==='CDL'){if(!gv('g_cdl'))e.push('Rencana operasi CDL (ada/tidak ada)');else if(gv('g_cdl')==='Ada'&&!(($('#g_aksesst')||{}).dataset||{}).legacy){if(!gv('g_cdltgl'))e.push('Tanggal operasi CDL');if(!gv('g_cdljam'))e.push('Jam operasi CDL')}}}
 {const lt=gv('g_lahirt').trim();if(lt&&!gv('g_lahir')){const ix=e.indexOf('Tanggal lahir');if(ix>=0)e[ix]='Tanggal lahir tidak valid (contoh 02/12/1990, tidak boleh melewati hari ini)'}}
 if(c&&!gv('g_cito'))e.push('Indikasi Cito');if(c&&gv('g_cito').startsWith('Alasan')&&!gv('g_cito2').trim())e.push('Alasan Cito');
 if(!tetap&&gv('g_thorax')==='Ada'&&!gv('g_thx').trim())e.push('Hasil/kesan thorax');
