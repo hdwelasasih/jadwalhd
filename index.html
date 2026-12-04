@@ -101,9 +101,10 @@ const WA_GRUP='';/* tautan undangan WAG Pendaftaran HD, contoh https://chat.what
 let TOK='',ME=null,conflict=false,tm=null,saving=false,dirty=false,SL=false,LM=2;
 try{TOK=localStorage.getItem('hd_tok')||'';ME=JSON.parse(localStorage.getItem('hd_me')||'null')}catch(e){}
 function stat(t,c){const e=$('#sync');if(e){e.textContent=t;e.style.color=c||''}}
-function api(act,payload){return new Promise((ok,no)=>{
+function api(act,payload,ms){return new Promise((ok,no)=>{
 if(!/^https:/.test(GAS_URL))return no(new Error('URL Apps Script belum diisi'));
-fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act,token:TOK,payload})}).then(r=>r.json()).then(r=>{if(r&&r.auth&&act!=='login')logout(r.error);ok(r)},no)})}
+const ac=ms&&window.AbortController?new AbortController():null,tt=ac?setTimeout(()=>ac.abort(),ms):0;
+fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act,token:TOK,payload}),signal:ac?ac.signal:undefined}).then(r=>r.json()).then(r=>{clearTimeout(tt);if(r&&r.auth&&act!=='login')logout(r.error);ok(r)},e=>{clearTimeout(tt);no(e)})})}
 const lerr=t=>{$('#l_err').textContent=t||''};
 function lMode(m){LM=m;$('#sg1').classList.toggle('on',m===1);$('#sg2').classList.toggle('on',m===2);$('#lp1').style.display=m===1?'':'none';$('#lp2').style.display=m===2?'':'none';lerr('')}
 function showLand(m){document.querySelectorAll('.lgi').forEach(i=>i.src=LOGO);$('#land').style.display='';lMode(typeof m==='string'&&m?LM:2);lerr(m||'');$('#lb').disabled=false;$('#lb').textContent='Masuk';renderRuang()}
@@ -574,8 +575,8 @@ function lhIn(){const t=$('#g_lahirt'),d=t.value.replace(/\D/g,'').slice(0,8);t.
 function lhCal(){const g=$('#g_lahir');try{g.showPicker()}catch(e){g.focus();g.click()}}
 function lhCal2(){$('#g_lahirt').value=lhFmt($('#g_lahir').value);pTog()}
 const lewat3=d=>{if(!d)return false;const x=new Date();x.setMonth(x.getMonth()-3);return String(d).slice(0,10)<ymd(x)};
-function showSend(){let o=$('#sendov');if(!o){o=document.createElement('div');o.id='sendov';o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,26,21,.72);display:flex;align-items:center;justify-content:center;padding:24px';o.innerHTML='<div style="background:var(--card);color:var(--tx);border-radius:16px;padding:22px 20px;text-align:center;max-width:300px;box-shadow:0 10px 30px rgba(0,0,0,.3)"><div style="width:34px;height:34px;margin:0 auto 12px;border:4px solid var(--bd);border-top-color:var(--pri);border-radius:50%;animation:spn .8s linear infinite"></div><b>Mengirim pendaftaran…</b><div style="font-size:12px;color:var(--mut);margin-top:6px">Mohon tunggu sebentar, jangan tutup halaman ini.</div></div>';document.body.appendChild(o)}o.style.display='flex'}
-function hideSend(){const o=$('#sendov');if(o)o.style.display='none'}
+function showSend(){let o=$('#sendov');if(!o){o=document.createElement('div');o.id='sendov';o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,26,21,.72);display:flex;align-items:center;justify-content:center;padding:24px';o.innerHTML='<div style="background:var(--card);color:var(--tx);border-radius:16px;padding:22px 20px;text-align:center;max-width:300px;box-shadow:0 10px 30px rgba(0,0,0,.3)"><div style="width:34px;height:34px;margin:0 auto 12px;border:4px solid var(--bd);border-top-color:var(--pri);border-radius:50%;animation:spn .8s linear infinite"></div><b>Mengirim pendaftaran…</b><div style="font-size:12px;color:var(--mut);margin-top:6px">Mohon tunggu sebentar, jangan tutup halaman ini.</div></div>';document.body.appendChild(o)}o.style.display='flex';clearTimeout(window._sl);window._sl=setTimeout(()=>{const d=o.querySelector('div div:last-child');if(d&&o.style.display!=='none')d.textContent='Server sedang lambat, mohon tunggu sampai selesai. Jangan tutup atau kirim ulang.'},15000)}
+function hideSend(){clearTimeout(window._sl);const o=$('#sendov');if(o)o.style.display='none'}
 function openDeep(){const m=/[#&]pend=([^&\s]+)/.exec(location.hash);if(!m||!ME||ME.role!=='petugas')return;let id='';try{id=decodeURIComponent(m[1])}catch(e){id=m[1]}
 try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 const p=PEND.find(x=>x.id===id);if(!p){toast('Pendaftaran tidak ditemukan (mungkin sudah dihapus)');return}go('pend');pDetail(p.id)}
@@ -676,9 +677,9 @@ if(e.length){$('#err').textContent='Mohon lengkapi: '+e.join(', ');$('#err').scr
 const lab={};if($('#g_lab').checked)Object.keys(REF).forEach(k=>{if(gv('l_'+k))lab[k]=gv('l_'+k)});
 const p={tgl:gv('g_tgl')||ymd(new Date()),waktu:gv('g_waktu'),cito:c?(gv('g_cito').startsWith('Alasan')?gv('g_cito2').trim():gv('g_cito')):'',nama:gv('g_nama').trim(),rm:gv('g_rm').trim(),jk:gv('g_jk'),lahir:gv('g_lahir'),ruang:gv('g_ruang').trim(),dpjp:gv('g_dpjp'),dx:gv('g_dx').trim(),ic:$('#g_ic').checked,status:gv('g_status'),thorax:gv('g_thorax'),thx:gv('g_thx').trim(),thxTgl:gv('g_thorax')==='Ada'?gv('g_thxtgl'):'',hbs:gv('g_hbs'),hiv:gv('g_hiv'),hcv:gv('g_hcv'),skrTgl:(gv('g_hbs')||gv('g_hiv')||gv('g_hcv')||FOTO.length||pakaiLama)?gv('g_skrtgl'):'',labTgl:$('#g_lab').checked?gv('g_labtgl'):'',lab,uf:gv('g_uf'),time:gv('g_time'),qb:gv('g_qb'),hep:gv('g_hep'),trf:{ya:gv('g_trf')==='Ya',sel:gv('g_trf'),n:gv('g_trfn'),stok:gv('g_trfs')},akses:gv('g_akses'),aksesSt:gv('g_aksesst'),progLama};
 $('#kb').disabled=true;$('#kb').textContent='Mengirim…';showSend();
-try{const r=await api('pendSubmit',{...p,fotoData:FOTO,useOld:pakaiLama});if(!r.ok){hideSend();$('#err').textContent=r.error||'Gagal mengirim';$('#kb').disabled=false;$('#kb').textContent='Kirim pendaftaran';return}
+try{const r=await api('pendSubmit',{...p,fotoData:FOTO,useOld:pakaiLama},60000);if(!r.ok){hideSend();$('#err').textContent=r.error||'Gagal mengirim';$('#kb').disabled=false;$('#kb').textContent='Kirim pendaftaran';return}
 try{const a=mineIds();a.push(r.id);localStorage.setItem('hd_mine',JSON.stringify(a.slice(-60)))}catch(x){}
-p.nfoto=FOTO.length;FOTO=[];OLD=null;hideSend();waDialog(p,r.id)}catch(x){hideSend();$('#err').textContent='Tidak dapat terhubung ke server. Periksa internet lalu coba lagi.';$('#kb').disabled=false;$('#kb').textContent='Kirim pendaftaran'}}
+p.nfoto=FOTO.length;FOTO=[];OLD=null;hideSend();waDialog(p,r.id)}catch(x){hideSend();$('#err').textContent=(x&&x.name==='AbortError')?'Server belum merespons (lebih dari 1 menit). Data mungkin sudah masuk: buka tab Pendaftaran Saya dan cek dulu sebelum kirim ulang, supaya tidak dobel.':'Tidak dapat terhubung ke server. Periksa internet lalu coba lagi.';$('#kb').disabled=false;$('#kb').textContent='Kirim pendaftaran'}}
 const MSG_TUNGGU='Mohon tunggu dan pantau Rilis Jadwal HD di WAG Pendaftaran HD. Jam kirim pasien harus sesuai Jadwal Rilis. Jika ada keterlambatan atau batal, mohon konfirmasi segera. Terima kasih.';
 const waC=()=>{try{return JSON.parse(localStorage.getItem('hd_wac')||'[]')}catch(e){return[]}};
 const waIGD=p=>/\b(igd|ugd)\b/i.test(String(p.ruang||''));
