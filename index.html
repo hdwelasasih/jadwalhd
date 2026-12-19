@@ -182,7 +182,7 @@ function go(v){if(v==='master'&&V!=='master')MQ='';V=v;render()}
 function liftBar(){const v=$('#vbar'),m=$('#main');if(!v||!m)return;v.innerHTML='';const c=[...m.children];let n=({dash:1,harian:1,pend:1,rilis:1,master:1,riwayat:2})[V]||0;
 if(V==='dash'&&c[1]&&c[1].classList.contains('card')&&c[1].querySelector(':scope>button.pri'))n=2;
 c.slice(0,n).forEach(e=>v.appendChild(e))}
-function render(){KFC=null;$('#dt').value=cur;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V));$('#main').innerHTML=({dash:vDash,harian:vHarian,pend:()=>{pendRefresh();return vPend()},rilis:vRilis,master:vMaster,riwayat:vRiwayat})[V]();liftBar()}
+function render(){KFC=null;$('#dt').value=cur;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V));$('#main').innerHTML=({dash:()=>{pendRefresh();return vDash()},harian:vHarian,pend:()=>{pendRefresh();return vPend()},rilis:vRilis,master:vMaster,riwayat:vRiwayat})[V]();liftBar()}
 
 /* ---- Dasbor ---- */
 const bar=(l,v,m)=>`<div class="br"><span>${l}</span><i><u style="width:${m?v/m*100:0}%"></u></i><b>${v}</b></div>`;
@@ -198,7 +198,8 @@ ${all.length?'':`<div class="card">Belum ada jadwal untuk tanggal ini. <button c
 <div class="card"><b>Keterisian (sesuai batas harian)</b>${['Pagi','Siang'].map(s=>[1,2].map(l=>bar(s+' L'+l,c(i=>i.shift===s&&i.lantai===l),lim(s,l))).join('')).join('')}</div></div>
 <div class="card"><div class="bar"><b>Rekap bulanan</b><input type="month" value="${mon}" onchange="mon=this.value;render()"></div>
 <div class="cards"><div class="card"><b>${tot}</b><span>Total sesi HD</span></div><div class="card"><b>${ms.length}</b><span>Hari terjadwal</span></div><div class="card"><b>${ma.Rajal}</b><span>Rajal</span></div><div class="card"><b>${ma.Ranap}</b><span>Ranap</span></div><div class="card"><b>${ma.IGD}</b><span>IGD</span></div><div class="card"><b>${mp.Pagi}/${mp.Siang}/${mp.CITO}</b><span>Pagi/Siang/CITO</span></div></div>
-${pdv.map(p=>bar('Tgl '+p[0],p[1],mx)).join('')||'<span class="mut">Belum ada data bulan ini.</span>'}</div>`}
+${pdv.map(p=>bar('Tgl '+p[0],p[1],mx)).join('')||'<span class="mut">Belum ada data bulan ini.</span>'}</div>
+${sensusKartu()}`}
 
 /* ---- Harian ---- */
 function blok(sh,l){const it=urut(J(cur).items.filter(i=>i.shift===sh&&i.lantai===l)),a=it.filter(i=>i.status!=='Batal'),n=a.length,c=CAP[l],z=cnt(a,l),ot=a.filter(i=>!isoOf(i.ket,l)&&/HBS|HEP|ISO|\bTB\b/i.test(i.ket||'')).length,bad=sh==='CITO'?ot>0:(z.r.some(x=>x.u>x.i)||z.reg>z.rt||ot>0||n>lim(sh,l));
@@ -391,6 +392,64 @@ else toast(msg||'Tersimpan');
 pTbh()}catch(e){toast('Gagal menyimpan, coba lagi')}}
 async function pTbHapus(rm){if(!confirm('Hapus pasien RM '+rm+' dari daftar tambahan server? Pendaftaran HD yang sudah ada tidak terhapus.'))return;
 try{const r=await api('pasienHapus',{rm});if(!r||!r.ok)throw 0;toast('Dihapus');pTbh()}catch(e){toast('Gagal menghapus')}}
+/* ---- Registri pasien reaktif & ISO TBC (real-time, seluruh pasien di server) ---- */
+const RXN={hbs:'HBsAg',hcv:'HCV',hiv:'HIV',tb:'ISO TBC'},RXRE={hbs:/HBS|HEP/i,hcv:/HCV/i,hiv:/HIV/i,tb:/\bTBC?\b/i},RXTAG={hbs:'HBsAg',hcv:'HCV',hiv:'HIV',tb:'ISO TB'},
+RXDEL={hbs:/\b(HBsAg|HBS\w*|HEP\w*)\b/gi,hcv:/\bHCV\b/gi,hiv:/\bHIV\b/gi,tb:/\b(ISO\s*TBC?|TBC?)\b/gi};
+function ketUbah(ket,c,v){let k=String(ket||'');const ada=RXRE[c].test(k);
+if(v&&!ada)return(k?k+', ':'')+RXTAG[c];
+if(!v&&ada){k=k.replace(RXDEL[c],'').replace(/[\s,;+\/-]*([,;+\/])[\s,;+\/-]*/g,'$1 ').replace(/^[\s,;+\/-]+|[\s,;+\/-]+$/g,'').replace(/\s+/g,' ');return k}
+return k}
+/* sumber data: (1) kolom keterangan pasien tetap yang aktif, (2) hasil skrining di pendaftaran TERAKHIR tiap pasien, (3) tanda/koreksi petugas (S.rx) yang selalu menang */
+function rxList(){S.rx=S.rx||{};const M={},off=new Set(S.master.filter(m=>!mAk(m)).map(m=>rn(m.rm)));
+const get=(rm,nama)=>{const k=rn(rm);if(!k||off.has(k))return null;return M[k]=M[k]||{k,rm,nama,f:{},src:[]}};
+S.master.filter(mAk).forEach(m=>{const o=get(m.rm,m.nama);if(!o)return;o.m=m;o.src.push('Pasien tetap · '+mInfo(m));Object.keys(RXRE).forEach(c=>{if(RXRE[c].test(m.ket||''))o.f[c]=1})});
+const lp={};(PEND||[]).filter(p=>p.st!=='Dibatalkan').slice().sort((x,y)=>String(x.tgl).localeCompare(String(y.tgl))||(x.ts||0)-(y.ts||0)).forEach(p=>{const k=rn(p.rm);if(k)lp[k]=p});
+Object.keys(lp).forEach(k=>{const p=lp[k];if(!['hbs','hcv','hiv'].some(c=>p[c]==='Reaktif'))return;const o=get(p.rm,p.nama);if(!o)return;['hbs','hcv','hiv'].forEach(c=>{if(p[c]==='Reaktif')o.f[c]=1});o.src.push('Skrining pendaftaran '+tglS(p.tgl)+(p.ruang?' · '+p.ruang:''))});
+Object.keys(S.rx).forEach(k=>{const v=S.rx[k];if(v.keluar){delete M[k];return}if(!M[k]){if(off.has(k)||!['hbs','hcv','hiv','tb'].some(c=>v[c]===true))return;M[k]={k,rm:v.rm,nama:v.nama,f:{},src:[]}}const o=M[k];o.src.push('Ditandai petugas '+tglS(v.tgl));['hbs','hcv','hiv','tb'].forEach(c=>{if(v[c]===true)o.f[c]=1;if(v[c]===false)delete o.f[c]})});
+return Object.values(M).filter(o=>Object.keys(o.f).length).sort((x,y)=>String(x.nama).localeCompare(String(y.nama),'id'))}
+function rxBuka(c,msg){const d=$('#dlg'),L=rxList().filter(o=>o.f[c]);
+d.innerHTML=`<h3>${RXN[c]}${c==='tb'?'':' reaktif'} · ${L.length} pasien</h3><small>Daftar real-time dari seluruh pasien aktif di server: keterangan pasien tetap, skrining pendaftaran terakhir, dan tanda dari petugas. ${msg?'<b>'+msg+'</b>':''}</small>
+${L.map(o=>`<div style="padding:7px 0;border-bottom:1px solid #0001"><b>${esc(o.nama)}</b> · ${esc(o.rm)}<br><small>${o.src.map(esc).join(' · ')}</small>
+<div class="r2" style="margin-top:5px"><button onclick="rxSet('${o.k}','${c}',false)">✓ Jadi non reaktif</button><button onclick="rxKeluar('${o.k}','${c}')">⤴ Pindah RS / keluar</button></div></div>`).join('')||'<div class="note" style="margin-top:8px">Tidak ada pasien di daftar ini.</div>'}
+<div class="r2" style="margin-top:10px"><button onclick="rxCari('${c}')">➕ Tandai pasien</button><button class="pri" onclick="$('#dlg').close()">Tutup</button></div>`;if(!d.open)d.showModal()}
+function rxSet(k,c,v,info){S.rx=S.rx||{};const e=rxList().find(x=>x.k===k),o=S.rx[k]=S.rx[k]||{rm:(info||e||{}).rm||k,nama:(info||e||{}).nama||''};
+if(v&&!o.rm)o.rm=(info||{}).rm||k;o[c]=v;o.tgl=ymd(new Date());delete o.keluar;
+const m=S.master.find(x=>rn(x.rm)===k&&mAk(x));
+if(m){m.ket=ketUbah(m.ket,c,v);const hari=ymd(new Date());Object.keys(S.jadwal).forEach(t=>{if(t>=hari)(S.jadwal[t].items||[]).forEach(i=>{if(i.mid===m.id)i.ket=ketUbah(i.ket,c,v)})})}
+save();render();rxBuka(c,v?'':'Diubah jadi non reaktif ✓')}
+function rxKeluar(k,c){const e=rxList().find(x=>x.k===k);if(!e)return;if(!confirm('Pasien '+e.nama+' pindah RS / keluar?\n\nDihapus dari SEMUA daftar reaktif & ISO TBC.'))return;
+S.rx=S.rx||{};S.rx[k]={rm:e.rm,nama:e.nama,keluar:true,tgl:ymd(new Date())};
+if(e.m&&confirm('Nonaktifkan juga '+e.nama+' di Pasien Tetap (tidak ditarik ke jadwal baru)?\n\nOK = nonaktifkan · Batal = biarkan aktif'))e.m.aktif=false;
+save();render();rxBuka(c,e.nama+' dihapus dari daftar ✓')}
+let RXC=[];
+function rxCari(c){const d=$('#dlg');d.innerHTML=`<h3>Tandai pasien · ${RXN[c]}</h3><small>Cari pasien lewat nama atau No. RM, lalu pilih hasilnya.</small>
+<label>Nama / No. RM<input id="rx_q" placeholder="mis. Budi atau 00123456"></label><div id="rx_r"></div>
+<div class="r2" style="margin-top:10px"><button onclick="rxBuka('${c}')">‹ Kembali</button><button class="pri" onclick="rxGo('${c}')">Cari</button></div>`;$('#rx_q').focus()}
+async function rxGo(c){const q=($('#rx_q').value||'').trim().replace(/\s+/g,' ');if(q.length<2)return toast('Ketik minimal 2 huruf/angka');
+try{const r=await api('cari',{kind:/^\d/.test(q)?'r':'n',q});if(!r||!r.ok)throw 0;RXC=r.data||[];
+$('#rx_r').innerHTML=RXC.map((x,i)=>`<div style="padding:6px 0;border-bottom:1px solid #0001;display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${esc(x.nama)}</b> · ${esc(x.rm)}<br><small>${x.tetap?'Pasien tetap':'Non reguler'}</small></div><button onclick="rxTandai(${i},'${c}')">Tandai</button></div>`).join('')||'<div class="note">Tidak ditemukan. Pasien harus sudah ada di server (Pasien Tetap, data SIMRS, atau ➕ Pasien ke server).</div>'}
+catch(e){toast('Gagal mencari, coba lagi')}}
+function rxTandai(i,c){const x=RXC[i];if(!x)return;rxSet(rn(x.rm),c,true,{nama:x.nama,rm:x.rm})}
+
+/* ---- Sensus bulanan permintaan HD (dari data pendaftaran ruangan) ---- */
+function sensusData(){const ok=p=>String(p.tgl||'').startsWith(mon),P=(PEND||[]).filter(p=>ok(p)&&p.st!=='Dibatalkan'),tot=P.length;
+const grp=f=>{const m={};P.forEach(p=>{const k=f(p);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const ini=P.filter(isPertama).length,nr=P.filter(p=>!isPertama(p)&&isBaru(p)).length,R=rxList(),rc=c=>R.filter(o=>o.f[c]);
+return{tot,batal:(PEND||[]).filter(p=>ok(p)&&p.st==='Dibatalkan').length,uniq:new Set(P.map(p=>rn(p.rm)).filter(Boolean)).size,ini,nr,reg:tot-ini-nr,cito:P.filter(isC).length,
+ruang:grp(p=>String(p.ruang||'').trim()),akses:grp(p=>String(p.akses||'').trim()).slice(0,5),rx:{hbs:rc('hbs'),hcv:rc('hcv'),hiv:rc('hiv'),tb:rc('tb')},tetap:S.master.length}}
+const blnNama=()=>new Date(mon+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+function sensusKartu(){const d=sensusData(),pr=(l,v)=>`<div class="br"><span>${esc(l)}</span><i><u style="width:${d.tot?v/d.tot*100:0}%"></u></i><b>${v} · ${d.tot?Math.round(v/d.tot*100):0}%</b></div>`,rk=c=>`<div class="card" style="cursor:pointer" onclick="rxBuka('${c}')"><b>${d.rx[c].length}</b><span>${RXN[c]}${c==='tb'?'':' reaktif'} ›</span></div>`;
+return `<div class="card"><div class="bar"><b>Sensus permintaan HD · ${blnNama()}</b><button onclick="sensusSalin()">📋 Salin</button></div>
+<small class="mut">Dari pendaftaran ruangan menurut tanggal HD yang diminta (yang dibatalkan tidak dihitung). Bulan diganti lewat kotak bulan di Rekap bulanan.</small>
+<div class="cards"><div class="card"><b>${d.tot}</b><span>Permintaan HD</span></div><div class="card"><b>${d.uniq}</b><span>Pasien berbeda</span></div><div class="card"><b>${d.ini}</b><span>Inisiasi (HD pertama)</span></div><div class="card"><b>${d.nr}</b><span>Non reguler</span></div><div class="card"><b>${d.reg}</b><span>Reguler (jadwal tetap)</span></div><div class="card"><b>${d.cito}</b><span>CITO</span></div><div class="card"><b>${d.batal}</b><span>Dibatalkan</span></div><div class="card"><b>${d.tetap}</b><span>Pasien tetap terdaftar</span></div></div>
+<b>Asal permintaan per ruangan</b>${d.ruang.map(x=>pr(x[0],x[1])).join('')||'<span class="mut">Belum ada pendaftaran bulan ini.</span>'}
+${d.akses.length?`<b>Akses vaskular</b>${d.akses.map(x=>pr(x[0],x[1])).join('')}`:''}
+<b>Pasien reaktif &amp; ISO TBC saat ini</b>
+<div class="cards">${rk('hbs')}${rk('hcv')}${rk('hiv')}${rk('tb')}</div>
+<small class="mut">Real-time, bukan per bulan: seluruh pasien aktif di server. Ketuk kartu untuk melihat nama dan mengubah jadi non reaktif atau pindah RS.</small></div>`}
+function sensusSalin(){const d=sensusData(),pc=v=>d.tot?Math.round(v/d.tot*100)+'%':'0%',nm=c=>d.rx[c].map(o=>'  - '+o.nama+' ('+o.rm+')').join('\n');
+const t=`*SENSUS PERMINTAAN HD — ${blnNama().toUpperCase()}*\nInstalasi Hemodialisa RSUD Welas Asih\n\nTotal permintaan: ${d.tot} (pasien berbeda: ${d.uniq})\nInisiasi: ${d.ini} · Non reguler: ${d.nr} · Reguler: ${d.reg}\nCITO: ${d.cito} · Dibatalkan: ${d.batal}\nPasien tetap terdaftar: ${d.tetap}\n\n*Per ruangan:*\n${d.ruang.map(x=>'• '+x[0]+': '+x[1]+' ('+pc(x[1])+')').join('\n')||'-'}\n\n*Akses vaskular:*\n${d.akses.map(x=>'• '+x[0]+': '+x[1]).join('\n')||'-'}\n\n*Pasien reaktif & ISO TBC saat ini (${ymd(new Date())}):*\nHBsAg: ${d.rx.hbs.length}\n${nm('hbs')}\nHCV: ${d.rx.hcv.length}\n${nm('hcv')}\nHIV: ${d.rx.hiv.length}\n${nm('hiv')}\nISO TBC: ${d.rx.tb.length}\n${nm('tb')}`.replace(/\n\n\n+/g,'\n\n');
+try{navigator.clipboard.writeText(t);toast('Sensus disalin')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Sensus disalin')}catch(z){toast('Gagal menyalin')}a.remove()}}
 function kosongkanRiwayat(){const n=Object.keys(S.jadwal).length;if(!n)return;if(!confirm('Hapus SEMUA riwayat jadwal harian ('+n+' tanggal)? Pasien Tetap tidak ikut terhapus. Tidak bisa dibatalkan — disarankan Cadangkan (.json) dulu.'))return;if(!confirm('Yakin? Semua riwayat jadwal harian akan dikosongkan.'))return;S.jadwal={};save();render()}
 function hapusContoh(){S.master=[];S.jadwal={};S.seeded=false;save();render()}
 
@@ -573,7 +632,7 @@ if(FM.mode==='m'){d.hari=[...document.querySelectorAll('.fh:checked')].map(x=>+x
 else{const day=J(cur),i=day.items.find(x=>x.id===FM.id);if((!i||(i.status!=='Batal'&&(i.shift!==d.shift||i.lantai!==d.lantai)))&&penuh(d.shift,d.lantai,FM.id)){toast(msgPenuh(d.shift,d.lantai));return}if(i){const ch=i.nama!==d.nama||i.rm!==d.rm,old={nama:i.nama,rm:i.rm,mid:i.mid},pp=$('#f_prop');Object.assign(i,d);if(ch&&pp&&pp.checked)PR=kfSebar(old,{nama:d.nama,rm:d.rm},old.mid,i.id)}else day.items.push({id:uid(),...d,ket:d.ket||'Non Reguler',jenis:'Tambahan',status:'Aktif'});day.rilis=null}
 save();$('#dlg').close();render();if(PR&&(PR.m||PR.i))toast('Tersimpan. Diperbarui juga: '+(PR.m?'Pasien Tetap '+PR.m+(PR.i?', ':''):'')+(PR.i?'jadwal lain '+PR.i:''))}
 /* ---- Pendaftaran HD rawat inap ---- */
-let PEND=[],pLast=0,seen=null,RT='form',FOTO=[],MINE=[],WAMSG='',OLD=null,LK={},lkT=null,PF='belum';
+let PEND=[],pAwal=true,pLast=0,seen=null,RT='form',FOTO=[],MINE=[],WAMSG='',OLD=null,LK={},lkT=null,PF='belum';
 const ST_TETAP='Pasien HD Reguler (sudah terjadwal tetap)',ST_TETAP_LAMA='Pasien HD Punya Jadwal Tetap',ST_BARU='Pasien HD Non Reguler (Belum punya Jadwal Tetap)',ST_PERTAMA='Pasien HD Pertama / Inisiasi';
 const isPertama=p=>String(p.status||'')===ST_PERTAMA;
 const isTetap=p=>{const t=String(p.status||'');return t===ST_TETAP||t===ST_TETAP_LAMA||t.includes('sudah punya')};
@@ -848,7 +907,7 @@ if(!ch.length)return;try{const r=await api('pendSync',{list:ch});if(r.ok)ch.forE
 async function pendRefresh(force){if(!TOK||!ME||ME.role!=='petugas')return;if(!force&&Date.now()-pLast<10000)return;pLast=Date.now();
 try{const r=await api('pendList');if(!r.ok)return;PEND=r.data;const nw=PEND.filter(x=>x.st==='Menunggu'&&(!seen||!seen.has(x.id)));
 if(seen&&nw.length)toast(nw.some(isC)?'🚨 PENDAFTARAN CITO HD BARU':'🔔 Ada '+nw.length+' pendaftaran HD baru');
-seen=new Set(PEND.map(x=>x.id));pSync();pHitung();if(V==='pend')render();openDeep()}catch(e){}}
+seen=new Set(PEND.map(x=>x.id));pSync();pHitung();if(V==='pend'||(V==='dash'&&pAwal))render();pAwal=false;openDeep()}catch(e){}}
 setInterval(()=>{if(!document.hidden)pendRefresh()},60000);
 const pTags=p=>`${isPertama(p)?'<span class="b hiv">HD PERTAMA / INISIASI</span>':''}${(()=>{if(isPertama(p))return '';const l=hdLastOf(p.rm)||p.lastHD||'',n=hdGap(l,p.tgl);return l&&n!==null&&n>=0?`<span class="b ${n>=TELAT?'no':''}">${n===0?'HD hari ini':n+' hari tidak HD'}${n>=TELAT?' ⚠':''}</span>`:''})()}${isC(p)?`<span class="b cito">CITO · ${esc(p.cito)}</span>`:''}${p.hbs==='Reaktif'?'<span class="b hbs">HBsAg Reaktif</span>':''}${p.hcv==='Reaktif'?'<span class="b hcv">HCV Reaktif</span>':''}${p.hiv==='Reaktif'?'<span class="b hiv">HIV Reaktif</span>':''}${p.trf&&p.trf.ya?`<span class="b ${p.trf.stok==='Sudah tersedia'?'ok':'no'}">Transfusi ${esc(p.trf.n)} kantong · darah ${p.trf.stok==='Sudah tersedia'?'ada':'belum ada'}</span>`:''}${(p.foto||[]).length?`<span class="b ok">Lampiran lab ${p.foto.length}</span>`:isBaru(p)?'<span class="b no">Tanpa lampiran lab</span>':''}`;
 function vPend(){const rows=PEND.map(p=>({p,d:pStat(p)})),bel=rows.filter(x=>x.d.st!=='Dijadwalkan'&&x.d.st!=='Ditutup'),jd=rows.filter(x=>x.d.st==='Dijadwalkan'),tt=rows.filter(x=>x.d.st==='Ditutup');
