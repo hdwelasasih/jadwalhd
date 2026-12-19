@@ -329,12 +329,68 @@ return{n:all.length,h}}
 const mCnt=n=>{if(MQ.trim())return n+' dari '+S.master.length+' pasien';const a=S.master.filter(mAk),c=l=>a.filter(p=>+p.lantai===l).length;return a.length+' pasien aktif · Lt.1: '+c(1)+' · Lt.2: '+c(2)};
 function mCari(v){MQ=v;const r=mRows();$('#mtb').innerHTML=r.h;$('#mcnt').textContent=mCnt(r.n)}
 function vMaster(){const r=mRows();
-return `<div class="stk np"><div class="bar" style="margin:0"><button class="pri" onclick="openForm('m',{nama:'',rm:'',asal:'Rajal',shift:'Pagi',lantai:1,ket:'',hari:[1,3,5]})">＋ Pasien tetap</button><button onclick="bulkForm()">📋 Tempel banyak</button><button onclick="toggleMSide()">${MSIDE?'⇅ Bertumpuk':'⇄ Berdampingan'}</button>${S.seeded?'<button onclick="hapusContoh()">Hapus data contoh</button>':''}<span class="mut" id="mcnt">${mCnt(r.n)}</span></div>
+return `<div class="stk np"><div class="bar" style="margin:0"><button class="pri" onclick="openForm('m',{nama:'',rm:'',asal:'Rajal',shift:'Pagi',lantai:1,ket:'',hari:[1,3,5]})">＋ Pasien tetap</button><button onclick="bulkForm()">📋 Tempel banyak</button><button onclick="refCek()">🔍 Cocokkan Nama &amp; RM</button><button onclick="pTbh()">➕ Pasien ke server</button><button onclick="toggleMSide()">${MSIDE?'⇅ Bertumpuk':'⇄ Berdampingan'}</button>${S.seeded?'<button onclick="hapusContoh()">Hapus data contoh</button>':''}<span class="mut" id="mcnt">${mCnt(r.n)}</span></div>
 <input id="mq" type="search" placeholder="🔍 Cari cepat: nama atau No. RM…" value="${esc(MQ)}" oninput="mCari(this.value)" autocomplete="off" style="width:100%;box-sizing:border-box;margin-top:6px;padding:9px 10px"></div>
 <div class="card"><div id="mtb">${r.h}</div></div>`}
 function aktifM(id){const m=S.master.find(x=>x.id===id);m.aktif=m.aktif===false;save();render()}
 function delM(id,b){if(b.dataset.s){S.master=S.master.filter(x=>x.id!==id);save();render()}else{b.dataset.s=1;b.textContent='Yakin?'}}
 function hapusRiwayat(k){if(!confirm('Hapus jadwal '+tgl(k)+'? Data tanggal ini hilang permanen. Disarankan Cadangkan (.json) dulu.'))return;delete S.jadwal[k];save();render()}
+/* ---- Cocokkan Nama & No. RM pasien tetap dengan data SIMRS (Code.gs: refCek) ---- */
+let RFX=[];
+async function refCek(){const d=$('#dlg');d.innerHTML='<h3>Cocokkan Nama &amp; RM</h3><div class="note">Memeriksa pasien tetap dengan data SIMRS…</div>';if(!d.open)d.showModal();
+try{const r=await api('refCek',{list:S.master.map(m=>({id:m.id,nama:m.nama,rm:m.rm}))},60000);if(!r||!r.ok)throw 0;RFX=r.data;refTampil()}
+catch(e){d.innerHTML='<h3>Cocokkan Nama &amp; RM</h3><div class="note">Gagal memeriksa. Cek sinyal, dan pastikan Code.gs terbaru sudah dipasang di Apps Script (Deploy › New version), lalu coba lagi.</div><div class="r2"><span></span><button class="pri" onclick="$(\'#dlg\').close()">Tutup</button></div>'}}
+function refTampil(){const d=$('#dlg'),A=RFX,fix=A.filter(o=>o.st==='fix'),cek=A.filter(o=>o.st==='cek'),tak=A.filter(o=>o.st==='tak'),ok=A.filter(o=>o.st==='ok');
+const row=(o,i,ck)=>`<label style="display:block;padding:6px 0;border-bottom:1px solid #0001"><input type="checkbox" class="rfc" value="${i}" ${ck?'checked':''}> <b>${esc(o.nama)}</b> · ${esc(o.rm||'-')}<br><small>→ <b>${esc(o.nn)}</b> · ${esc(o.nr)}<br>${esc(o.why)}</small></label>`;
+const ix=o=>A.indexOf(o);
+d.innerHTML=`<h3>Cocokkan Nama &amp; RM</h3><small>${S.master.length} pasien tetap diperiksa: <b>${ok.length}</b> sudah benar · <b>${fix.length}</b> perlu diperbaiki · <b>${cek.length}</b> perlu dicek · <b>${tak.length}</b> tidak ada di data SIMRS (data Rabu–Jumat; tidak diubah).</small>
+${fix.length?`<div class="note" style="margin-top:8px"><b>Perbaikan (sudah dicentang)</b></div>${fix.map(o=>row(o,ix(o),true)).join('')}`:''}
+${cek.filter(o=>o.nn).length?`<div class="note" style="margin-top:8px"><b>Usulan, belum pasti (tidak dicentang)</b>. Centang hanya bila yakin.</div>${cek.filter(o=>o.nn).map(o=>row(o,ix(o),false)).join('')}`:''}
+${cek.filter(o=>!o.nn).length?`<div class="note" style="margin-top:8px"><b>Cek manual lewat ✎</b></div>${cek.filter(o=>!o.nn).map(o=>`<div style="padding:5px 0;border-bottom:1px solid #0001"><b>${esc(o.nama)}</b> · ${esc(o.rm||'-')}<br><small>${esc(o.why)}</small></div>`).join('')}`:''}
+<div class="r2" style="margin-top:10px"><button onclick="$('#dlg').close()">Tutup</button>${fix.length||cek.some(o=>o.nn)?'<button class="pri" onclick="refTerap()">Terapkan yang dicentang</button>':'<span></span>'}</div>`}
+function refTerap(){const pil=[...document.querySelectorAll('.rfc:checked')].map(x=>RFX[+x.value]);if(!pil.length){toast('Tidak ada yang dicentang');return}
+let n=0,sb=0;pil.forEach(o=>{const m=S.master.find(x=>x.id===o.id);if(!m||m.nama!==o.nama||m.rm!==o.rm)return;const old={nama:m.nama,rm:m.rm};
+const r=kfSebar(old,{nama:o.nn,rm:o.nr},m.id,m.id);sb+=r.i;n++;
+if(S.lastHD){const k0=rn(old.rm),k1=rn(o.nr);if(k0!==k1&&S.lastHD[k0]&&!S.lastHD[k1]){const x=S.lastHD[k0];delete S.lastHD[k0];S.lastHD[k1]={...x,rm:o.nr,nama:o.nn}}}});
+save();$('#dlg').close();render();toast(n+' pasien diperbaiki'+(sb?' · '+sb+' baris jadwal harian ikut disamakan':''))}
+/* ---- Rapikan identitas pendaftaran yang sudah masuk: perbaiki No. RM salah + isi JK / tgl lahir kosong (Code.gs: pendRapikan) ---- */
+async function pRapi(apply){const d=$('#dlg');if(!apply){d.innerHTML='<h3>Rapikan identitas pendaftaran</h3><div class="note">Memeriksa pendaftaran yang sudah masuk…</div>';if(!d.open)d.showModal()}
+try{const r=await api('pendRapikan',{apply:!!apply},60000);if(!r||!r.ok)throw 0;const L=r.data;
+if(apply){let n=0;const mp={};L.forEach(c=>{if(c.rmBaru)mp[c.id]=c.rmBaru});Object.keys(S.jadwal).forEach(t=>(S.jadwal[t].items||[]).forEach(i=>{if(i.pid&&mp[i.pid]&&i.rm!==mp[i.pid]){i.rm=mp[i.pid];n++}}));if(n)save();d.close();await pendRefresh(true);render();toast(L.length+' pendaftaran dirapikan'+(n?' · '+n+' baris jadwal harian ikut disamakan':''));return}
+const nr=L.filter(c=>c.rmBaru).length,nj=L.filter(c=>c.jk).length,nl=L.filter(c=>c.lahir).length;
+d.innerHTML=`<h3>Rapikan identitas pendaftaran</h3><small>Hanya memperbaiki No. RM yang salah dan mengisi jenis kelamin / tanggal lahir yang kosong. Status, jadwal, foto, dan data lain tidak diubah.</small>
+<div class="note" style="margin-top:8px"><b>${L.length}</b> pendaftaran akan diubah: <b>${nr}</b> No. RM diperbaiki · <b>${nj}</b> jenis kelamin diisi · <b>${nl}</b> tanggal lahir diisi</div>
+${L.slice(0,40).map(c=>`<div style="padding:5px 0;border-bottom:1px solid #0001"><b>${esc(c.nama)}</b><br><small>${c.rmBaru?'RM '+esc(c.rm)+' → <b>'+esc(c.rmBaru)+'</b><br>':''}${c.jk?'JK diisi: '+esc(c.jk)+'  ':''}${c.lahir?'Lahir diisi: '+tglS(c.lahir):''}</small></div>`).join('')}${L.length>40?'<small>… dan '+(L.length-40)+' lainnya</small>':''}
+<div class="r2" style="margin-top:10px"><button onclick="$('#dlg').close()">Tutup</button>${L.length?'<button class="pri" onclick="pRapi(true)">Terapkan semua</button>':'<span></span>'}</div>`}
+catch(e){d.innerHTML='<h3>Rapikan identitas pendaftaran</h3><div class="note">Gagal. Cek sinyal dan pastikan Code.gs terbaru sudah dipasang di Apps Script (Deploy › New version).</div><div class="r2"><span></span><button class="pri" onclick="$(\'#dlg\').close()">Tutup</button></div>'}}
+/* ---- Tambah pasien langsung ke server tanpa daftar HD (Code.gs: pasienSimpan) ---- */
+let PTB=[];
+async function pTbh(){const d=$('#dlg');if(!d.open){d.innerHTML='<h3>Pasien di server</h3><div class="note">Memuat…</div>';d.showModal()}
+try{const r=await api('pasienList',{});if(!r||!r.ok)throw 0;PTB=r.data||[];pTbTampil()}
+catch(e){d.innerHTML='<h3>Pasien di server</h3><div class="note">Gagal memuat. Cek sinyal dan pastikan Code.gs terbaru sudah dipasang di Apps Script (Deploy › New version).</div><div class="r2"><span></span><button class="pri" onclick="$(\'#dlg\').close()">Tutup</button></div>'}}
+function pTbTampil(){const L=[...PTB].sort((a,b)=>(b.ts||0)-(a.ts||0));
+$('#dlg').innerHTML=`<h3>Tambah pasien ke server</h3><small>Untuk pasien (inisiasi, non reguler, dll.) yang belum pernah didaftarkan lewat form. Setelah disimpan, petugas ruangan bisa menariknya dengan No. RM atau nama, tanpa daftar HD.</small>
+<label>No. RM<input id="tb_rm" inputmode="numeric" placeholder="mis. 00123456"></label>
+<label>Nama<input id="tb_nm" placeholder="Nama pasien"></label>
+<div class="r2"><label>Tanggal lahir<input id="tb_tl" type="date"></label><label>Jenis kelamin<select id="tb_jk"><option value="">-</option><option>Laki-laki</option><option>Perempuan</option></select></label></div>
+<div class="r2"><span></span><button class="pri" onclick="pTbSimpan(false)">Simpan</button></div>
+<details style="margin-top:8px"><summary><b>Tempel banyak sekaligus</b></summary><small>Satu pasien per baris, 4 kolom: No. RM, Nama, Tgl lahir, L/P. Salin dari Excel/Sheets lalu tempel (pemisah tab atau titik koma). Tanggal boleh 31-12-1980 atau 1980-12-31.</small>
+<textarea id="tb_bulk" rows="6" style="width:100%" placeholder="00123456;Budi Santoso, Tn;31-12-1980;L"></textarea>
+<div class="r2"><span></span><button onclick="pTbSimpan(true)">Simpan semua</button></div></details>
+<div class="note" style="margin-top:10px"><b>${L.length}</b> pasien tambahan di server${L.length>15?' (15 terbaru)':''}</div>
+${L.slice(0,15).map(x=>`<div style="padding:5px 0;border-bottom:1px solid #0001;display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${esc(x.nama)}</b> · ${esc(x.rm)}<br><small>${x.lahir?tglS(x.lahir):'tgl lahir -'} · ${esc(x.jk||'JK -')}</small></div><button onclick="pTbHapus('${esc(x.rm)}')">🗑</button></div>`).join('')}
+<div class="r2" style="margin-top:10px"><span></span><button onclick="$('#dlg').close()">Tutup</button></div>`}
+function pTbTgl(s){s=String(s||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''}
+async function pTbSimpan(bulk){let list=[];
+if(bulk){list=($('#tb_bulk').value||'').split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\t|;/).map(x=>x.trim());const j=(p[3]||'').toUpperCase();return{rm:p[0],nama:p[1],lahir:pTbTgl(p[2]),jk:j.startsWith('L')?'Laki-laki':j.startsWith('P')?'Perempuan':''}});if(!list.length)return toast('Kotak masih kosong')}
+else{const j=$('#tb_jk').value;list=[{rm:$('#tb_rm').value,nama:$('#tb_nm').value,lahir:$('#tb_tl').value,jk:j}];if(!list[0].rm.trim()||!list[0].nama.trim())return toast('No. RM dan nama wajib diisi')}
+try{const r=await api('pasienSimpan',{list});if(!r||!r.ok)throw 0;const x=r.data;
+const t=x.tolak||[];const msg=(x.tambah?x.tambah+' ditambah':'')+(x.tambah&&x.ubah?' · ':'')+(x.ubah?x.ubah+' diperbarui':'');
+if(t.length)alert((msg||'Tidak ada yang tersimpan')+'\n\nTidak bisa disimpan:\n'+t.slice(0,10).map(z=>'Baris '+z.baris+': '+(z.nama||z.rm||'-')+' ('+z.why+')').join('\n'));
+else toast(msg||'Tersimpan');
+pTbh()}catch(e){toast('Gagal menyimpan, coba lagi')}}
+async function pTbHapus(rm){if(!confirm('Hapus pasien RM '+rm+' dari daftar tambahan server? Pendaftaran HD yang sudah ada tidak terhapus.'))return;
+try{const r=await api('pasienHapus',{rm});if(!r||!r.ok)throw 0;toast('Dihapus');pTbh()}catch(e){toast('Gagal menghapus')}}
 function kosongkanRiwayat(){const n=Object.keys(S.jadwal).length;if(!n)return;if(!confirm('Hapus SEMUA riwayat jadwal harian ('+n+' tanggal)? Pasien Tetap tidak ikut terhapus. Tidak bisa dibatalkan — disarankan Cadangkan (.json) dulu.'))return;if(!confirm('Yakin? Semua riwayat jadwal harian akan dikosongkan.'))return;S.jadwal={};save();render()}
 function hapusContoh(){S.master=[];S.jadwal={};S.seeded=false;save();render()}
 
@@ -798,7 +854,7 @@ const pTags=p=>`${isPertama(p)?'<span class="b hiv">HD PERTAMA / INISIASI</span>
 function vPend(){const rows=PEND.map(p=>({p,d:pStat(p)})),bel=rows.filter(x=>x.d.st!=='Dijadwalkan'&&x.d.st!=='Ditutup'),jd=rows.filter(x=>x.d.st==='Dijadwalkan'),tt=rows.filter(x=>x.d.st==='Ditutup');
 const list=(PF==='belum'?bel:PF==='jadwal'?jd:PF==='tutup'?tt:rows.filter(x=>x.d.st!=='Ditutup')).sort((a,b)=>(a.d.st==='Dijadwalkan'?1:0)-(b.d.st==='Dijadwalkan'?1:0)||(isC(b.p)-isC(a.p))||(a.p.tgl||'').localeCompare(b.p.tgl||'')||a.p.ts-b.p.ts);
 const chip=(k,t,n)=>`<button class="${PF===k?'on':''}" onclick="PF='${k}';render()">${t} (${n})</button>`;
-return `<div class="bar np"><button onclick="pendRefresh(true)">⟳</button>${chip('belum','Belum terlayani',bel.length)}${chip('jadwal','Sudah terjadwal',jd.length)}${chip('semua','Semua',rows.length-tt.length)}${tt.length||PF==='tutup'?chip('tutup','Ditutup',tt.length):''}</div><small style="margin-bottom:6px">Status mengikuti Jadwal Harian: jika pasien dibatalkan atau dihapus dari jadwal, otomatis kembali ke Belum terlayani.</small>`+
+return `<div class="bar np"><button onclick="pendRefresh(true)">⟳</button><button onclick="pRapi()">🔍 Rapikan identitas</button>${chip('belum','Belum terlayani',bel.length)}${chip('jadwal','Sudah terjadwal',jd.length)}${chip('semua','Semua',rows.length-tt.length)}${tt.length||PF==='tutup'?chip('tutup','Ditutup',tt.length):''}</div><small style="margin-bottom:6px">Status mengikuti Jadwal Harian: jika pasien dibatalkan atau dihapus dari jadwal, otomatis kembali ke Belum terlayani.</small>`+
 (list.map(({p,d})=>`<div class="card"><div class="top"><div><b>${kfN(p.nama,p.rm)}</b><small>RM ${esc(p.rm)} · ${pUsia(p.lahir)} · ${esc(p.jk||'')} · ${esc(p.ruang)}</small></div>${d.st==='Dijadwalkan'?`<span class="b ok">Terjadwal</span>`:d.st==='Ditutup'?`<span class="b">Ditutup${p.alasan?' · '+esc(p.alasan):''}</span>`:d.st==='Dibatalkan'?'<span class="b no">Dibatalkan</span>':'<span class="b no">Belum terlayani</span>'}</div>
 <div style="margin:4px 0"><span class="b">${tgl(p.tgl)} · ${esc(p.waktu)}</span>${pTags(p)}</div>${d.note?`<small style="color:#c60">${esc(d.note)}</small>`:''}
 <small>${[p.dx,p.dpjp,'dikirim '+(p.byNama||'')].filter(Boolean).map(esc).join(' · ')}</small>
