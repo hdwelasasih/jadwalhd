@@ -660,7 +660,7 @@ function pForm(){const t=ymd(new Date());return `<div class="card"><h3>A. Permin
 <div id="x_cito" style="display:none"><label>Indikasi Cito (wajib)${sl('g_cito',['Hiperkalemia','Edema paru','Asidosis','Alasan lain (tulis manual)'])}</label><div id="x_cito2" style="display:none"><label>Tuliskan alasan Cito<input id="g_cito2"></label></div></div></div>
 <div class="card"><h3>B. Identitas pasien</h3>
 <small>Ketik nama atau No. RM. Jika pasien pernah terdaftar, identitas terisi otomatis.</small>
-<label>Nama pasien<input id="g_nama" autocomplete="off" oninput="lkQ('n')" onblur="nmFix()" placeholder="contoh: Akhmad, Tn"></label><small>Tulis sebutan di <b>belakang</b> nama: Akhmad, Tn · Ani, Ny · Wahid, An. Kalau tidak ditulis, otomatis dari jenis kelamin &amp; tanggal lahir (di atas 18 th: Tn/Ny, 18 th ke bawah: An).</small><div id="lk_n"></div>
+<label>Nama pasien<input id="g_nama" autocomplete="off" oninput="lkQ('n')" onblur="nmFix()" placeholder="contoh: Akhmad"></label><div id="lk_n"></div>
 <div class="r2"><label>No. RM<input id="g_rm" inputmode="tel" autocomplete="off" oninput="lkQ('r')"></label><label>Jenis kelamin${sl('g_jk',['Laki-laki','Perempuan'])}</label></div><div id="lk_r"></div>
 <label>Tanggal lahir <small style="display:inline">(ketik, contoh 02/12/1990, atau pilih dari kalender)</small></label>
 <div style="display:flex;gap:6px;align-items:center;position:relative"><input id="g_lahirt" inputmode="numeric" placeholder="hh/bb/tttt" maxlength="10" autocomplete="off" oninput="lhIn()" style="flex:1"><button type="button" onclick="lhCal()" aria-label="Pilih dari kalender">📅</button><input id="g_lahir" type="date" max="${t}" tabindex="-1" onchange="lhCal2()" style="position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"></div><small>Usia: <b id="usia">-</b></small>
@@ -809,7 +809,7 @@ const NM_G={tn:'Tn',ny:'Ny',nn:'Nn',an:'An',by:'By',byny:'By Ny'},NM_OK=/, (Tn|N
 function nmRapi(s){let n=String(s||'').replace(/\s+/g,' ').trim(),g='',m;const k=x=>NM_G[x.toLowerCase().replace(/[^a-z]/g,'')]||'';
 if((m=/^(by\.?\s*ny|tn|ny|nn|an|by)(?:[.,]\s*|\s+)(?=\S)/i.exec(n))){g=k(m[1]);n=n.slice(m[0].length)}
 if((m=/[,\s]+(by\.?\s*ny|tn|ny|nn|an|by)\.?$/i.exec(n))&&m.index>0){g=g||k(m[1]);n=n.slice(0,m.index)}
-n=n.replace(/[,.\s]+$/,'').trim();return g&&n?n+', '+g:n}
+n=n.replace(/[,.\s]+$/,'').trim();if(n&&(n===n.toLowerCase()||n===n.toUpperCase()))n=n.toLowerCase().replace(/(^|[\s.'-])([a-z])/g,(x,p,c)=>p+c.toUpperCase());return g&&n?n+', '+g:n}
 function nmFix(){const e=$('#g_nama');if(!e)return;const v=nmRapi(e.value);if(v!==e.value.trim())e.value=v;nmAuto()}
 /* sebutan otomatis bila pendaftar tidak menulis sendiri: >18 th Laki-laki=Tn, Perempuan=Ny; <=18 th = An */
 let NMAUTO=false;
