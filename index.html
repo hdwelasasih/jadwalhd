@@ -434,8 +434,8 @@ function rxTandai(i,c){const x=RXC[i];if(!x)return;rxSet(rn(x.rm),c,true,{nama:x
 /* ---- Sensus bulanan permintaan HD (dari data pendaftaran ruangan) ---- */
 function sensusData(){const ok=p=>String(p.tgl||'').startsWith(mon),P=(PEND||[]).filter(p=>ok(p)&&p.st!=='Dibatalkan'),tot=P.length;
 const grp=f=>{const m={};P.forEach(p=>{const k=f(p);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
-const ini=P.filter(isPertama).length,nr=P.filter(p=>!isPertama(p)&&isBaru(p)).length,R=rxList(),rc=c=>R.filter(o=>o.f[c]);
-return{P,PB:(PEND||[]).filter(p=>ok(p)&&p.st==='Dibatalkan'),tot,batal:(PEND||[]).filter(p=>ok(p)&&p.st==='Dibatalkan').length,uniq:new Set(P.map(p=>rn(p.rm)).filter(Boolean)).size,ini,nr,reg:tot-ini-nr,cito:P.filter(isC).length,
+const ini=new Set(P.filter(isPertama).map(p=>rn(p.rm)||p.id)).size,nr=P.filter(p=>!isPertama(p)&&isBaru(p)).length,R=rxList(),rc=c=>R.filter(o=>o.f[c]);
+return{P,PB:(PEND||[]).filter(p=>ok(p)&&p.st==='Dibatalkan'),tot,batal:(PEND||[]).filter(p=>ok(p)&&p.st==='Dibatalkan').length,uniq:new Set(P.map(p=>rn(p.rm)).filter(Boolean)).size,ini,nr,reg:P.filter(p=>!isPertama(p)&&!isBaru(p)).length,cito:P.filter(isC).length,
 ruang:grp(p=>String(p.ruang||'').trim()),akses:grp(p=>String(p.akses||'').trim()).slice(0,5),rx:{hbs:rc('hbs'),hcv:rc('hcv'),hiv:rc('hiv'),tb:rc('tb')},tetap:S.master.filter(mAk).length}}
 const blnNama=()=>new Date(mon+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
 function sensusKartu(){const d=sensusData(),pr=(l,v)=>`<div class="br"><span>${esc(l)}</span><i><u style="width:${d.tot?v/d.tot*100:0}%"></u></i><b>${v} · ${d.tot?Math.round(v/d.tot*100):0}%</b></div>`,sk=(kd,v,l)=>`<div class="card" style="cursor:pointer" onclick="sensusBuka('${kd}')"><b>${v}</b><span>${l} ›</span></div>`,rk=c=>`<div class="card" style="cursor:pointer" onclick="rxBuka('${c}')"><b>${d.rx[c].length}</b><span>${RXN[c]}${c==='tb'?'':' reaktif'} ›</span></div>`;
@@ -455,10 +455,13 @@ ${d.akses.length?`<b>Akses vaskular</b>${d.akses.map(x=>pr(x[0],x[1])).join('')}
 function sensusSalin(){const d=sensusData(),pc=v=>d.tot?Math.round(v/d.tot*100)+'%':'0%',nm=c=>d.rx[c].map(o=>'  - '+o.nama+' ('+o.rm+')').join('\n');
 const t=`*SENSUS PERMINTAAN HD — ${blnNama().toUpperCase()}*\nInstalasi Hemodialisa RSUD Welas Asih\n\nTotal permintaan: ${d.tot} (pasien berbeda: ${d.uniq})\nInisiasi: ${d.ini} · Non reguler: ${d.nr} · Reguler: ${d.reg}\nCITO: ${d.cito} · Dibatalkan: ${d.batal}\nPasien reguler (seluruhnya): ${d.tetap}\n\n*Per ruangan:*\n${d.ruang.map(x=>'• '+x[0]+': '+x[1]+' ('+pc(x[1])+')').join('\n')||'-'}\n\n*Akses vaskular:*\n${d.akses.map(x=>'• '+x[0]+': '+x[1]).join('\n')||'-'}\n\n*Mutasi pasien bulan ini:*\n${[MUT.keluar,MUT.mati,MUT.nr,MUT.tetap].map(al=>'• '+al+': '+mutBln().filter(e=>e.alasan===al).length).join('\n')}\n\n*Pasien reaktif & ISO TBC saat ini (${ymd(new Date())}):*\nHBsAg: ${d.rx.hbs.length}\n${nm('hbs')}\nHCV: ${d.rx.hcv.length}\n${nm('hcv')}\nHIV: ${d.rx.hiv.length}\n${nm('hiv')}\nISO TBC: ${d.rx.tb.length}\n${nm('tb')}`.replace(/\n\n\n+/g,'\n\n');
 try{navigator.clipboard.writeText(t);toast('Sensus disalin')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Sensus disalin')}catch(z){toast('Gagal menyalin')}a.remove()}}
+/* ---- Aturan inisiasi: pasien HD pertama baru boleh dijadikan pasien tetap setelah HD ke-2 ---- */
+function hdKe(rm){const k=rn(rm);if(!k)return 1;let n=(PEND||[]).filter(p=>p.st!=='Dibatalkan'&&rn(p.rm)===k).length,s=0;Object.keys(S.jadwal).forEach(t=>(S.jadwal[t].items||[]).forEach(i=>{if(i.status!=='Batal'&&rn(i.rm)===k)s++}));return Math.max(n,s)}
+const jtBlok=p=>isPertama(p)&&hdKe(p.rm)<2;
 /* ---- Jadikan pasien non reguler / inisiasi sebagai pasien tetap (dari kartu pendaftaran) ---- */
 const jtAda=p=>S.master.find(m=>rn(m.rm)&&rn(m.rm)===rn(p.rm));
-const jtBtn=p=>{const m=jtAda(p);return `<button style="grid-column:1/-1" onclick="jadiTetap('${p.id}')">${m?'✎ Atur jadwal tetap (sudah di Pasien Tetap)':'📌 Jadikan pasien tetap'}</button>`};
-function jadiTetap(id){const p=PEND.find(x=>x.id===id);if(!p)return;const m=jtAda(p);
+const jtBtn=p=>{if(jtBlok(p))return `<button disabled style="grid-column:1/-1;opacity:.65">🔒 Inisiasi: bisa jadi pasien tetap setelah HD ke-2</button>`;const m=jtAda(p);return `<button style="grid-column:1/-1" onclick="jadiTetap('${p.id}')">${m?'✎ Atur jadwal tetap (sudah di Pasien Tetap)':'📌 Jadikan pasien tetap'}</button>`};
+function jadiTetap(id){const p=PEND.find(x=>x.id===id);if(!p)return;if(jtBlok(p)){toast('Pasien inisiasi baru bisa dijadikan pasien tetap setelah HD ke-2');return}const m=jtAda(p);
 if(m){toast('Pasien ini sudah ada di Pasien Tetap');openForm('m',m);return}
 let sh='Pagi',lt=1,hari=[];Object.keys(S.jadwal).forEach(t=>(S.jadwal[t].items||[]).forEach(i=>{if(i.pid===p.id&&i.status!=='Batal'){sh=i.shift==='Siang'?'Siang':'Pagi';lt=i.lantai||1;const w=new Date(t+'T00:00:00').getDay();if(!hari.includes(w))hari.push(w)}}));
 const ket=[p.hbs==='Reaktif'?'HBsAg':'',p.hcv==='Reaktif'?'HCV':'',p.hiv==='Reaktif'?'HIV':''].filter(Boolean).join(', ');
@@ -471,7 +474,7 @@ function nrList(){S.hd1=S.hd1||{};const ada=new Set(S.master.map(m=>rn(m.rm)).fi
 const tb={};(PTB||[]).forEach(t=>{const k=rn(t.rm);if(k)tb[k]=t});
 const jd={},js={};Object.keys(S.jadwal).forEach(t=>(S.jadwal[t].items||[]).forEach(i=>{if(i.status==='Batal')return;const k=rn(i.rm);if(!k)return;js[k]=(js[k]||0)+1;if(!jd[k]||t<jd[k])jd[k]=t}));
 const keys=new Set([...Object.keys(lp),...Object.keys(tb)]);
-return [...keys].filter(k=>!ada.has(k)&&!(S.rx&&S.rx[k]&&S.rx[k].keluar)&&!(lp[k]&&lp[k].st==='Ditutup'&&/meninggal/i.test(lp[k].alasan||''))).map(k=>{const t=tb[k],p=lp[k],ds=[min[k],jd[k],t&&t.hd1].filter(Boolean).sort();
+return [...keys].filter(k=>!ada.has(k)&&!(S.rx&&S.rx[k]&&S.rx[k].keluar)&&!(lp[k]&&lp[k].st==='Ditutup'&&/meninggal/i.test(lp[k].alasan||''))&&!(lp[k]&&!tb[k]&&isPertama(lp[k])&&Math.max(n[k]||0,js[k]||0)<2)).map(k=>{const t=tb[k],p=lp[k],ds=[min[k],jd[k],t&&t.hd1].filter(Boolean).sort();
 return{k,p,t,n:n[k]||0,s:js[k]||0,nama:p?p.nama:t.nama,rm:p?p.rm:t.rm,mulai:S.hd1[k]||ds[0]||'',asal:p?'form':'server'}})
 .sort((a,b)=>(!a.mulai-!b.mulai)||String(a.mulai).localeCompare(String(b.mulai))||String(a.nama).localeCompare(String(b.nama),'id'))}
 const nrLama=d=>{if(!d)return'';const x=Math.floor((new Date(ymd(new Date())+'T00:00:00')-new Date(d+'T00:00:00'))/864e5);return x<0?'':x<31?x+' hari':x<365?Math.floor(x/30)+' bln':(x/365).toFixed(1).replace('.0','')+' thn'};
@@ -543,10 +546,10 @@ return `<div class="cards">${c(MUT.keluar,'Tetap '+n(MUT.keluar,'Tetap')+' · No
 const SKN={all:'Permintaan HD',uniq:'Pasien berbeda',ini:'Inisiasi (HD pertama)',nr:'Non reguler',reg:'Reguler (jadwal tetap)',cito:'CITO',batal:'Dibatalkan'};
 function sensusRows(kd){const d=sensusData(),P=d.P;let L=kd==='batal'?d.PB:kd==='ini'?P.filter(isPertama):kd==='nr'?P.filter(p=>!isPertama(p)&&isBaru(p)):kd==='reg'?P.filter(p=>!isPertama(p)&&!isBaru(p)):kd==='cito'?P.filter(isC):P;
 L=L.slice().sort((a,b)=>String(b.tgl).localeCompare(String(a.tgl))||(b.ts||0)-(a.ts||0));
-if(kd==='uniq'){const m={};L.forEach(p=>{const k=rn(p.rm)||p.id;(m[k]=m[k]||{p,n:0}).n++});return Object.values(m).map(x=>({p:x.p,n:x.n}))}
+if(kd==='uniq'||kd==='ini'){const m={};L.forEach(p=>{const k=rn(p.rm)||p.id;(m[k]=m[k]||{p,n:0}).n++});return Object.values(m).map(x=>({p:x.p,n:x.n}))}
 return L.map(p=>({p,n:0}))}
 function sensusBuka(kd){const d=$('#dlg'),L=sensusRows(kd);
-d.innerHTML=`<h3>${SKN[kd]} · ${blnNama()} · ${L.length}</h3><small>Menurut tanggal HD yang diminta di pendaftaran ruangan.${kd==='uniq'?' Tiap pasien dihitung sekali.':''}</small>
+d.innerHTML=`<h3>${SKN[kd]} · ${blnNama()} · ${L.length}</h3><small>Menurut tanggal HD yang diminta di pendaftaran ruangan.${kd==='uniq'?' Tiap pasien dihitung sekali.':kd==='ini'?' Jumlah inisiasi bulan ini tidak berkurang walau pasien kemudian berstatus non reguler.':''}</small>
 <label style="margin-top:8px">Cari nama / No. RM<input id="sl_q" oninput="sensusTampil('${kd}')" placeholder="ketik untuk menyaring"></label><div id="sl_l"></div>
 <div class="r2" style="margin-top:10px"><span></span><button class="pri" onclick="$('#dlg').close()">Tutup</button></div>`;if(!d.open)d.showModal();sensusTampil(kd)}
 function sensusTampil(kd){const q=($('#sl_q').value||'').toLowerCase().trim(),qd=q.replace(/\D/g,'').replace(/^0+/,''),L=sensusRows(kd).filter(o=>!q||String(o.p.nama).toLowerCase().includes(q)||(qd&&rn(o.p.rm).includes(qd)));
